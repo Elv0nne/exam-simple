@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch sử 12 — Ôn tập · Bài 8</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+
+  .tf-table-wrap { overflow-x:auto; margin-top:10px; }
+  .tf-table { border-collapse:collapse; width:100%; font-style:normal; font-size:0.82rem; color:var(--ink); }
+  .tf-table th, .tf-table td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; line-height:1.4; }
+  .tf-table th { background:rgba(0,0,0,0.05); font-weight:700; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · BÀI 8</div>
+  <h1>Lịch sử</h1>
+  <p class="sub">Bài 8 · Cuộc kháng chiến chống Mĩ, cứu nước (1954 – 1975) — 69 câu trắc nghiệm &amp; 6 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (mặc định theo thứ tự đề gốc)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d; câu 5 chỉ có 2 ý</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "BÀI 8", "q": "Âm mưu cơ bản của Mĩ đối với miền Nam Việt Nam sau hiệp định Giơnevơ 1954 là biến Miền Nam thành", "opts": ["khu kinh tế, khoa học mới.", "trung tâm hàng không của Mỹ.", "thuộc địa kiểu mới của Mỹ.", "nơi cung cấp nhân lực cho Mỹ."], "a": 2}, {"tag": "BÀI 8", "q": "Sau hiệp định Giơnevơ 1954 Miền Bắc của Việt Nam đã", "opts": ["được hoàn toàn giải phóng.", "bị Mỹ và tay sai chiếm đóng.", "là thuộc địa và căn cứ quân sự của Mỹ.", "tiến hành công nghiệp hoá kinh tế."], "a": 0}, {"tag": "BÀI 8", "q": "Sau năm 1954, cách mạng Miền Nam ở Việt Nam thực hiện nhiệm vụ", "opts": ["tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân.", "cùng với miền Bắc tiến hành công cuộc xây dựng CNXH.", "giải phóng hoàn toàn Miền Nam tiến lên xây dựng CNXH.", "đấu tranh vũ trang đánh bại các chiến lược chiến tranh của Mỹ."], "a": 0}, {"tag": "BÀI 8", "q": "Đặc điểm nổi bật nhất của tình hình Việt Nam sau hiệp định Giơnevơ 1954 là", "opts": ["Pháp rút khỏi Miền Bắc, Miền Bắc nước ta được hoàn toàn giải phóng.", "Pháp dựng lên chính quyền tay sai Ngô Đình Diệm, âm mưu chia cắt nước ta.", "Việt Nam tạm thời bị chia cắt làm hai miền với hai chế độ chính trị khác nhau.", "Pháp chấm dứt chiến tranh và các hành động quân sự với ba nước Đông Dương."], "a": 2}, {"tag": "BÀI 8", "q": "Điểm giống nhau giữa chiến lược “Chiến tranh đặc biệt” (1961-1965) và “Chiến tranh cục bộ” (1965-1968) của Mỹ ở Việt Nam là gì?", "opts": ["Sử dụng lực lượng quân đội Mỹ là chủ yếu.", "Thực hiện các cuộc hành quân “tìm diệt” và “bình định”.", "Nhằm biến miền Nam Việt Nam thành thuộc địa kiểu mới.", "Sử dụng lực lượng quân đội Sài Gòn là chủ yếu."], "a": 2}, {"tag": "BÀI 8", "q": "Trong thời kỳ 1954 - 1975, cuộc cách mạng dân tộc dân chủ nhân dân ở miền Nam Việt Nam có vai trò quyết định trực tiếp đối với sự nghiệp giải phóng miền Nam vì cuộc cách mạng này", "opts": ["bảo vệ vững chắc hậu phương miền Bắc xã hội chủ nghĩa.", "làm thất bại hoàn toàn chiến lược toàn cầu của Mỹ.", "trực tiếp xóa bỏ ách áp bức, bóc lột của địa chủ và tư sản miền Nam.", "trực tiếp đánh đổ ách thống trị của Mỹ và chính quyền Sài Gòn."], "a": 3}, {"tag": "BÀI 8", "q": "Chiến thắng nào dưới đây khẳng định quân dân miền Nam Việt Nam có khả năng đánh thắng chiến lược “Chiến tranh đặc biệt” (1961-1965) của Mỹ?", "opts": ["An Lão (Bình Định).", "Ba Gia (Quảng Ngãi).", "Bình Giã (Bà Rịa).", "Ấp Bắc (Mĩ Tho)."], "a": 3}, {"tag": "BÀI 8", "q": "Chiến thắng nào của quân dân miền Nam Việt Nam trong đông-xuân 1964 - 1965 góp phần làm phá sản chiến lược “Chiến tranh đặc biệt” của Mỹ?", "opts": ["Vạn Tường (Quảng Ngãi).", "Núi Thành (Quảng Nam).", "Bình Giã (Bà Rịa).", "Ấp Bắc (Mĩ Tho)."], "a": 2}, {"tag": "BÀI 8", "q": "Nội dung nào sau đây không phản ánh đúng tình hình Việt Nam trong thời kì 1954 - 1975?", "opts": ["Miền Nam chưa được giải phóng.", "Đất nước tạm thời bị chia cắt làm hai miền.", "Miền Bắc đã được giải phóng.", "Cách mạng miền Nam luôn ở thế tiến công."], "a": 3}, {"tag": "BÀI 8", "q": "Trong chiến lược Chiến tranh đặc biệt (1961 - 1965) ở miền Nam Việt Nam, Mỹ và chính quyền Sài Gòn không thực hiện biện pháp nào dưới đây?", "opts": ["Triển khai hoạt động chống phá miền Bắc.", "Tiến hành các cuộc hành quân càn quét.", "Mở những cuộc hành quân “tìm diệt”.", "Tiến hành dồn dân lập “ấp chiến lược”."], "a": 2}, {"tag": "BÀI 8", "q": "Đặc điểm lớn nhất, độc đáo nhất của cách mạng Việt Nam thời kỳ 1954 - 1975 là một Đảng lãnh đạo nhân dân", "opts": ["tiến hành đồng thời hai chiến lược cách mạng ở hai miền Nam - Bắc.", "thực hiện nhiệm vụ đưa cả nước đi lên xây dựng chủ nghĩa xã hội.", "hoàn thành cách mạng dân chủ và xã hội chủ nghĩa trong cả nước.", "hoàn thành cuộc cách mạng dân chủ nhân dân trong cả nước."], "a": 0}, {"tag": "BÀI 8", "q": "Trong chiến lược chiến tranh đặc biệt (1961 – 1965) ở miền Nam Việt Nam Mĩ đã", "opts": ["dựng lên chính quyền tay sai Ngô Đình Diệm.", "sử dụng các chiến thuật trực thăng vận và thiết xa vận.", "mở rộng chiến tranh xâm lược sang Lào và Campuchia.", "tiến hành chiến dịch tràn ngập lãnh thổ."], "a": 1}, {"tag": "BÀI 8", "q": "Thắng lợi của phong trào Đồng Khởi (1959-1960) ở miền Nam Việt Nam đã", "opts": ["giáng đòn nặng nề vào chính sách thực dân mới của Mĩ.", "làm sụp đổ hoàn toàn chính quyền Ngô Đình Diệm.", "làm phá sản chiến lược chiến tranh đặc biệt của Mĩ.", "buộc Mĩ phải tuyên bố phi Mĩ hóa chiến tranh xâm lược."], "a": 0}, {"tag": "BÀI 8", "q": "Phong trào Đồng khởi (1959-1960) ở miền Nam Việt Nam thắng lợi dẫn đến sự ra đời của", "opts": ["Mặt trận Liên hiệp quốc dân Việt Nam.", "Mặt trận Thống nhất dân tộc phản đế Đông Dương.", "Mặt trận Dân tộc giải phóng miền Nam Việt Nam.", "Mặt trận Việt Nam độc lập đồng minh."], "a": 2}, {"tag": "BÀI 8", "q": "Trong những năm 1961-1965, Mĩ thực hiện chiến lược nào sau đây ở miền Nam Việt Nam?", "opts": ["Đông Dương hóa chiến tranh.", "Chiến tranh đặc biệt.", "Việt Nam hóa chiến tranh.", "Ngăn đe thực tế."], "a": 1}, {"tag": "BÀI 8", "q": "Thắng lợi của phong trào Đồng khởi (1959-1960) ở miền Nam Việt Nam đã", "opts": ["làm phá sản chiến lược Chiến tranh đặc biệt của Mĩ.", "chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công.", "làm sụp đổ hoàn toàn chính quyền tay sai Ngô Đình Diệm.", "trực tiếp buộc Mĩ đưa quân đội tham chiến tại chiến trường miền Nam."], "a": 1}, {"tag": "BÀI 8", "q": "Một trong những âm mưu của Mĩ trong thời kì 1954-1975 là biến miền Nam Việt Nam thành", "opts": ["căn cứ quân sự duy nhất.", "thị trường xuất khẩu duy nhất.", "căn cứ quân sự của Mĩ ở Đông Dương.", "đồng minh duy nhất."], "a": 2}, {"tag": "BÀI 8", "q": "Để đánh đổ ách thống trị của đế quốc Mỹ và chính quyền Sài Gòn, phương pháp đấu tranh bạo lực cách mạng lần đầu tiên được Đảng Lao động Việt Nam đề ra tại", "opts": ["Đại hội đại biểu toàn quốc lần thứ III của Đảng (9-1960).", "Kỳ họp thứ 4 Quốc hội khóa I từ ngày 20 đến 26-3-1955.", "Hội nghị lần thứ 15 Ban Chấp hành Trung ương Đảng (1-1959).", "Hội nghị lần thứ 21 Ban Chấp hành Trung ương Đảng (7-1973)."], "a": 2}, {"tag": "BÀI 8", "q": "Trong thời kỳ 1954 - 1975, nhân dân miền Nam Việt Nam thực hiện nhiệm vụ chiến lược nào?", "opts": ["Hoàn thành cải cách ruộng đất và triệt để giảm tô, giảm tức.", "Chống việc tổ chức bầu cử riêng rẽ của chính quyền Sài Gòn.", "Hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân.", "Chống chính sách tố cộng, diệt cộng của chính quyền Sài Gòn."], "a": 2}, {"tag": "BÀI 8", "q": "Đặc điểm lớn nhất, độc đáo nhất của cách mạng Việt Nam thời kỳ 1954 - 1975 là một Đảng lãnh đạo nhân dân", "opts": ["tiến hành đồng thời hai chiến lược cách mạng ở hai miền Nam - Bắc.", "thực hiện nhiệm vụ đưa cả nước đi lên xây dựng chủ nghĩa xã hội.", "hoàn thành cuộc cách mạng dân chủ và xã hội chủ nghĩa trong cả nước.", "hoàn thành cuộc cách mạng dân chủ nhân dân trong cả nước."], "a": 0}, {"tag": "BÀI 8", "q": "Một trong những biểu hiện của vai trò quyết định nhất của cách mạng miền Bắc đối với sự nghiệp chống Mĩ, cứu nước ở Việt Nam (1954-1975) là", "opts": ["trực tiếp đánh thắng các chiến lược chiến tranh của Mĩ.", "hoàn thành việc xây dựng cơ sở vật chất-kĩ thuật của chủ nghĩa xã hội.", "giành thắng lợi trong trận quyết chiến chiến lược, kết thúc chiến tranh.", "làm nghĩa vụ hậu phương của chiến tranh cách mạng."], "a": 3}, {"tag": "BÀI 8", "q": "Một trong những biểu hiện của vai trò quyết định nhất của cách mạng miền Bắc đối với sự nghiệp chống Mĩ, cứu nước ở Việt Nam (1954 – 1975) là", "opts": ["trực tiếp đánh thắng các chiến lược chiến tranh của Mĩ.", "giành thắng lợi trong trận quyết chiến chiến lược, kết thúc chiến tranh.", "nối liền hậu phương quốc tế với chiến trường miền Nam.", "xây dựng thành công cơ sở vật chất – kĩ thuật của chủ nghĩa xã hội."], "a": 2}, {"tag": "BÀI 8", "q": "Với chiến thắng Ấp Bắc (1-1963), quân dân miền Nam Việt Nam bước đầu làm thất bại các chiến thuật nào của Mĩ?", "opts": ["Tìm diệt và bình định.", "Tìm diệt và lấn chiếm.", "Trực thăng vận và thiết xa vận.", "Lấn chiếm và tràn ngập lãnh thổ."], "a": 2}, {"tag": "BÀI 8", "q": "Một trong những biểu hiện của vai trò quyết định nhất của cách mạng miền Bắc đối với sự nghiệp chống Mĩ, cứu nước ở Việt Nam (1954-1975) là", "opts": ["trực tiếp đánh thắng các chiến lược chiến tranh của Mĩ.", "xây dựng thành công cơ sở vật chất-kĩ thuật của chủ nghĩa xã hội.", "bảo vệ vững chắc căn cứ địa chung của cách mạng cả nước.", "giành thắng lợi trong trận quyết chiến chiến lược, kết thúc chiến tranh."], "a": 2}, {"tag": "BÀI 8", "q": "Một trong những biểu hiện của vai trò quyết định nhất của cách mạng miền Bắc đối với sự nghiệp chống Mĩ, cứu nước ở Việt Nam (1954-1975) là", "opts": ["chi viện kịp thời các nguồn lực cho tiền tuyến miền Nam đánh Mĩ.", "trực tiếp đánh thắng các chiến lược chiến tranh xâm lược của Mĩ.", "xây dựng thành công cơ sở vật chất- kĩ thuật của chủ nghĩa xã hội.", "giành thắng lợi trong trận quyết chiến chiến lược, kết thúc chiến tranh."], "a": 0}, {"tag": "BÀI 8", "q": "Hành động “Mĩ hóa” cuộc chiến tranh xâm lược Việt Nam thể hiện rõ nhất trong chiến lược chiến tranh nào sau đây của Mĩ?", "opts": ["“Chiến tranh cục bộ” (1965-1968).", "“Chiến tranh đặc biệt” (1961-1965).", "“Việt Nam hóa chiến tranh” (1969-1972).", "“Đông Dương hoá chiến tranh” (1970-1972)."], "a": 0}, {"tag": "BÀI 8", "q": "Năm 1965, ngay khi quân Mĩ và quân các nước đồng minh của Mĩ vào miền Nam Việt Nam đã mở cuộc hành quân tìm diệt vào", "opts": ["Đông Nam Bộ và Liên khu V.", "Đông Nam Bộ.", "Vạn Tường (Quảng Ngãi).", "đồng bằng sông Cửu Long."], "a": 2}, {"tag": "BÀI 8", "q": "Chiến thắng Vạn Tường (18-8-1965) của quân dân miền Nam Việt Nam đã chứng minh", "opts": ["lực lượng quân viễn chinh Mĩ đã mất hết khả năng chiến đấu.", "lực lượng vũ trang ở miền Nam đã trưởng thành và lớn mạnh.", "quân dân miền Nam có khả năng đánh thắng giặc Mĩ xâm lược.", "quân dân miền Nam đã đánh bại chiến lược “Chiến tranh cục bộ”."], "a": 3}, {"tag": "BÀI 8", "q": "Nội dung nào phản ánh đúng và đầy đủ về bước phát triển mới của cách mạng miền Nam khi bước sang năm 1968?", "opts": ["Chuyển từ thế giữ gìn lực lượng sang thế tiến công.", "Chuyển từ thế tiến công sang tổng tiến công và nổi dậy.", "Chuyển sang tiến công chiến lược trên toàn miền Nam.", "Chuyển sang cục diện “vừa đánh”, “vừa đàm”."], "a": 1}, {"tag": "BÀI 8", "q": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân năm 1968 của quân dân Việt Nam không tác động đến việc Mĩ", "opts": ["chấp nhận đàm phán, bàn về chấm dứt chiến tranh Việt Nam.", "phải tuyên bố “Mĩ hóa” trở lại chiến tranh xâm lược Việt Nam.", "bị lung lay ý chí, phải dần rút quân đội Mĩ, đồng minh về nước.", "phải tuyên bố ngừng ném bom phá hoại miền Bắc lần thứ nhất."], "a": 1}, {"tag": "BÀI 8", "q": "Ngày 31-3-1968, bất chấp sự phản đối của chính quyền Sài Gòn, Tổng thống Mĩ Giônxơn tuyên bố ngừng ném bom miền Bắc Việt Nam từ vĩ tuyến 20 trở ra; không tham gia tranh cử Tổng thống nhiệm kỳ thứ hai; sẵn sàng đàm phán với Chính phủ nước Việt Nam Dân chủ Cộng hòa để đi đến kết thúc chiến tranh. Những động thái đó chứng tỏ: Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968 đã", "opts": ["buộc Mĩ phải giảm viện trợ cho chính quyền và quân đội Sài Gòn.", "làm cho ý chí xâm lược của đế quốc Mĩ ở Việt Nam bị sụp đổ hoàn toàn.", "làm khủng hoảng sâu sắc hơn quan hệ giữa Mĩ và chính quyền Sài Gòn.", "buộc Mĩ phải xuống thang trong chiến tranh xâm lược Việt Nam."], "a": 3}, {"tag": "BÀI 8", "q": "Ý nghĩa lớn nhất của cuộc Tổng tiến công và nổi dậy xuân Mậu Thân năm 1968 là gì?", "opts": ["Nước Mĩ đã phải hạ giọng, chấp nhận đến hội nghị Pari để thương lượng.", "Tổng thống Mĩ đã phải tuyên bố “phi Mĩ hoá” cuộc chiến tranh xâm lược.", "Mĩ từ “leo thang” đã phải “xuống thang” ở hai miền Nam - Bắc Việt Nam.", "Mở ra bước ngoặt cho cuộc kháng chiến chống Mĩ, cứu nước ở Việt Nam."], "a": 3}, {"tag": "BÀI 8", "q": "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân (1968) của quân dân Việt Nam mở ra bước ngoặt trong cuộc kháng chiến chống Mĩ, cứu nước vì đã mở đầu cho", "opts": ["thắng lợi trên mặt trận ngoại giao.", "thắng lợi trên mặt trận quân sự.", "phong trào phản đối chiến tranh trong lòng nước Mĩ.", "cuộc phản chiến của lính Mĩ, đòi rút quân về nước."], "a": 0}, {"tag": "BÀI 8", "q": "Mĩ phải tuyên bố ngừng ném bom bắn phá miền Bắc trong chiến tranh phá hoại lần thứ nhất (1965-1968) vì lí do nào sau đây?", "opts": ["Nhân dân Mĩ và nhân dân thế giới lên án mạnh mẽ.", "Bị thất bại trong “Chiến tranh cục bộ” ở miền Nam.", "Thiệt hại lớn trong cuộc chiến tranh phá hoại miền Bắc.", "Thiệt hại nặng nề ở hai miền Nam - Bắc cuối năm 1968."], "a": 3}, {"tag": "BÀI 8", "q": "Chiến lược “Chiến tranh cục bộ” (1965-1968) của Mĩ ở miền Nam Việt Nam được tiến hành bằng lực lượng chủ yếu là", "opts": ["quân đội Sài Gòn.", "cố vấn Mĩ.", "quân đồng minh của Mĩ.", "quân đội Mĩ."], "a": 3}, {"tag": "BÀI 8", "q": "Chiến lược “Việt Nam hóa chiến tranh” (1969-1973) của Mĩ ở miền Nam Việt Nam được tiến hành bằng lực lượng chủ yếu là", "opts": ["quân đội Sài Gòn.", "cố vấn Mĩ.", "quân đồng minh của Mĩ.", "quân đội Mĩ."], "a": 0}, {"tag": "BÀI 8", "q": "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam ra đời ngày 6-6-1969 là chính phủ", "opts": ["đặc biệt của nhân dân miền Nam.", "hợp pháp của nhân dân miền Nam.", "bất hợp pháp của nhân dân Việt Nam.", "bí mật của nhân dân Việt Nam."], "a": 1}, {"tag": "BÀI 8", "q": "Một trong những điểm khác giữa chiến lược “Việt Nam hóa chiến tranh” (1969-1973) so với chiến lược “Chiến tranh đặc biệt” (1961-1965) của Mĩ là gì?", "opts": ["Xây dựng các ấp chiến lược và khu trù mật.", "Dùng vũ khí, phương tiện chiến tranh của Mĩ.", "Sử dụng thủ đoạn ngoại giao kết hợp với hỏa lực quân sự mạnh.", "Thay đổi âm mưu “dùng người Việt Nam đánh người Việt Nam”."], "a": 2}, {"tag": "BÀI 8", "q": "Thắng lợi về chính trị của nhân dân miền Nam trong chiến đấu chống chiến lược “Việt Nam hóa chiến tranh” (1969-1973) là", "opts": ["Trung ương cục miền Nam được thành lập ở miền Nam.", "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam ra đời.", "Chính phủ Cách mạng lâm thời Cộng hòa miền Nam Việt Nam ra đời.", "Các lực lượng vũ trang thống nhất thành Quân giải phóng miền Nam."], "a": 2}, {"tag": "BÀI 8", "q": "Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam thành lập (6-6-1969) có ý nghĩa", "opts": ["cộng đồng thế giới bắt đầu ủng hộ cuộc kháng chiến.", "hoàn chỉnh hệ thống chính quyền cách mạng miền Nam.", "lần đầu tiên một chính phủ hợp pháp đã được công nhận.", "cộng đồng quốc tế không ủng hộ chính quyền Sài Gòn."], "a": 1}, {"tag": "BÀI 8", "q": "Để mở đầu cho cuộc Tiến công chiến lược năm 1972, quân đội Việt Nam đã tấn công vào", "opts": ["Tây Nguyên.", "Quảng Trị.", "Đông Nam Bộ.", "đồng bằng sông Cửu Long."], "a": 1}, {"tag": "BÀI 8", "q": "Cuộc Tiến công chiến lược năm 1972 của quân dân miền Nam Việt Nam đã", "opts": ["tạo thời cơ thuận lợi để quân và dân ta tiến lên giải phóng hoàn toàn miền Nam.", "giáng đòn nặng nề vào “Chiến tranh cục bộ”, Mĩ tuyên bố “phi Mĩ hóa” chiến tranh.", "buộc Mĩ phải kí Hiệp định Pari về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam.", "chọc thủng 3 phòng tuyến mạnh nhất của địch: Quảng Trị, Tây Nguyên, Đông Nam Bộ."], "a": 3}, {"tag": "BÀI 8", "q": "Đâu là thắng lợi quan trọng của ba nước Đông Dương trên mặt trận ngoại giao chống “Việt Nam hóa chiến tranh” và “Đông Dương hóa chiến tranh” (1969-1973)?", "opts": ["Mĩ phải công nhận quyền dân tộc cơ bản của ba nước Đông Dương.", "Hội nghị cấp cao ba nước Đông Dương biểu thị quyết tâm đánh Mĩ.", "Toàn bộ quân viễn chinh Mĩ và đồng minh phải rút hết quân về nước.", "Hiệp định Pari về chấm dứt chiến tranh lập lại hòa bình ở Việt Nam."], "a": 1}, {"tag": "BÀI 8", "q": "Chiến thắng nào đã giữ vững hành lang chiến lược cách mạng Đông Dương trong giai đoạn kháng chiến chống Mĩ (1954-1975)?", "opts": ["Thắng lợi của cuộc Tổng tiến công và nổi dậy Mậu Thân năm 1968.", "Thắng lợi của cuộc Tiến công chiến lược năm 1972.", "Quân đội Việt - Campuchia đập tan hành quân xâm lược Campuchia năm 1970.", "Quân đội Việt - Lào đập tan cuộc hành quân Lam Sơn 719 xâm lược Lào năm 1971."], "a": 3}, {"tag": "BÀI 8", "q": "Trong thời gian triển khai chiến lược “Việt Nam hóa chiến tranh” và “Đông Dương hóa chiến tranh” (1969-1973), lực lượng quân Mĩ đóng vai trò", "opts": ["hỗ trợ và xung trận trên chiến trường.", "lực lượng nòng cốt, quyết định chiến bại.", "phối hợp về hỏa lực, không quân, hậu cần.", "dẫn đầu trong cuộc hành quân xâm lược."], "a": 2}, {"tag": "BÀI 8", "q": "Ý nghĩa lịch sử lớn nhất của chiến thắng “Điện Biên Phủ trên không” ở Việt Nam (1972) là gì?", "opts": ["Làm thất bại âm mưu ngăn chặn sự chi viện từ miền Bắc vào miền Nam.", "Làm thất bại âm mưu phá hoại công cuộc xây dựng chủ nghĩa xã hội ở miền Bắc.", "Buộc Mĩ phải tuyên bố ngừng hẳn các hoạt động chiến tranh phá hoại ở miền Bắc.", "Buộc Mĩ phải kí Hiệp định Pari về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam."], "a": 3}, {"tag": "BÀI 8", "q": "Điểm tương đồng trong các chiến lược chiến tranh thực dân mới mà đế quốc Mĩ thực hiện ở miền Nam (1954-1975) là", "opts": ["quân Mĩ và quân chư hầu làm lực lượng tiên phong.", "sử dụng quân đội Sài Gòn làm lực lượng nòng cốt.", "nhằm thực hiện âm mưu chia cắt lâu dài đất nước ta.", "âm mưu dùng người Việt Nam đánh người Việt Nam."], "a": 2}, {"tag": "BÀI 8", "q": "Con đường cách mạng của miền Nam được xác định trong Hội nghị Ban chấp hành Trung ương Đảng lần thứ 21 (tháng 7-1973) là", "opts": ["đấu tranh ôn hòa.", "cách mạng bạo lực.", "cách mạng vũ trang.", "đấu tranh ngoại giao."], "a": 1}, {"tag": "BÀI 8", "q": "Trận mở màn cho chiến dịch Hồ Chí Minh (1975) quân ta đánh vào", "opts": ["Xuân Lộc và Phan Rang.", "Sài Gòn và Dinh Độc Lập.", "Bình Phước và Bình Dương.", "Phước Long và Bình Phước."], "a": 0}, {"tag": "BÀI 8", "q": "Trong chiến dịch Hồ Chí Minh (1975), địa bàn tác chiến của các lực lượng vũ trang nhân dân Việt Nam là", "opts": ["rừng núi.", "đô thị.", "nông thôn.", "trung du."], "a": 1}, {"tag": "BÀI 8", "q": "“Thần tốc, bất ngờ, táo bạo, chắc thắng” là phương châm của quân dân Việt Nam trong", "opts": ["cuộc kháng chiến chống thực dân Pháp (1945 – 1954).", "cuộc kháng chiến chống Mĩ, cứu nước (1954 – 1975).", "chiến dịch Hồ Chí Minh (1975).", "chiến dịch Điện Biên Phủ (1954)."], "a": 2}, {"tag": "BÀI 8", "q": "Đâu là nguyên nhân quyết định nhất đối với sự thắng lợi của cuộc kháng chiến chống Mĩ cứu nước (1954- 1975) ở Việt Nam?", "opts": ["Có sự kết hợp chiến đấu, đoàn kết của nhân dân Đông Dương.", "Nhân dân Việt Nam giàu lòng yêu nước, đoàn kết, lao động cần cù.", "Hậu phương vững chắc miền Bắc cung cấp sức người, sức của cho miền Nam.", "Nhờ sự lãnh đạo sáng suốt của Đảng, đứng đầu là chủ tịch Hồ Chí Minh."], "a": 3}, {"tag": "BÀI 8", "q": "Mĩ và chính quyền Sài Gòn có thái độ, hành động gì sau khi kí kết hiệp định Pari (1973) về chấm dứt chiến tranh lập lại hòa bình ở Việt Nam?", "opts": ["Nghiêm túc thực thi hiệp định.", "Ngang nhiên phá hoại hiệp định.", "Yêu cầu đồng minh phủ nhận hiệp định.", "Kêu gọi cộng đồng quốc tế không thừa nhận hiệp định."], "a": 1}, {"tag": "BÀI 8", "q": "Đầu năm 1975, quân dân miền Nam Việt Nam giành được thắng lợi trong chiến dịch nào sau đây?", "opts": ["Thượng Lào.", "Bắc Lào.", "Trung Lào.", "Phước Long."], "a": 3}, {"tag": "BÀI 8", "q": "Nội dung nào sau đây phản ánh đúng tư tưởng chỉ đạo xuyên suốt của Đảng Lao động Việt Nam trong Hội nghị Ban Chấp hành Trung ương lần thứ 15 (tháng 1-1959) và lần thứ 21 (tháng 7-1973)?", "opts": ["Chuyển hướng chiến lược từ đấu tranh chính trị sang đấu tranh vũ trang.", "Xây dựng đội quân chính trị làm yếu tố quyết định thắng lợi cuối cùng.", "Con đường giải phóng miền Nam là tiến công bằng bạo lực cách mạng.", "Kết hợp đấu tranh trên ba mặt trận: quân sự, chính trị và ngoại giao."], "a": 2}, {"tag": "BÀI 8", "q": "Hội nghị lần thứ 21 (tháng 7-1973) của Ban Chấp hành Trung ương Đảng Lao động Việt Nam nhấn mạnh cách mạng miền Nam phải nắm vững chiến lược", "opts": ["phòng thủ.", "hòa hoãn.", "tiến công.", "rút lui."], "a": 2}, {"tag": "BÀI 8", "q": "Chiến thắng nào của quân và dân Việt Nam thắng lợi đã hoàn thành nhiệm vụ đánh cho “Ngụy nhào”?", "opts": ["Cuộc Tổng tiến công và nổi dậy Xuân 1975.", "Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968.", "Hiệp định Pari được kí kết năm 1973.", "Cuộc tiến công chiến lược năm 1972."], "a": 0}, {"tag": "BÀI 8", "q": "Sau chiến thắng nào của ta đã cho thấy sự suy yếu của Quân đội Sài Gòn và sự can thiệp lại của Mỹ là rất hạn chế?", "opts": ["Chiến thắng ở Buôn Mê Thuột.", "Chiến thắng ở Tây Nguyên.", "Chiến thắng ở Phước Long và đường số 14.", "Chiến thắng ở Quảng Trị."], "a": 2}, {"tag": "BÀI 8", "q": "Thắng lợi đó “Mãi mãi được ghi vào lịch sử dân tộc ta như một trong những trang chói lọi nhất, một biểu tượng sáng ngời về sự toàn thắng của chủ nghĩa anh hùng cách mạng và trí tuệ con người...”. Đây là đánh giá ý nghĩa của thắng lợi nào sau đây của dân tộc ta?", "opts": ["Kháng chiến chống Mĩ, cứu nước (1954-1975).", "Chiến thắng Điện Biên Phủ 1975.", "Kháng chiến chống Pháp (1946-1954).", "Đại thắng mùa Xuân 1975."], "a": 0}, {"tag": "BÀI 8", "q": "Thắng lợi của Chiến dịch Tây Nguyên (tháng 3-1975) của nhân dân ta đã", "opts": ["kết thúc thắng lợi cuộc kháng chiến chống Mĩ cứu nước.", "lật đổ chính quyền Sài Gòn miền Nam, thống nhất đất nước.", "góp phần thực hiện mục tiêu giải phóng hoàn toàn miền Nam.", "hoàn thành cuộc cách mạng dân tộc dân chủ trong cả nước."], "a": 2}, {"tag": "BÀI 8", "q": "Nét nổi bật về nghệ thuật chỉ đạo chiến tranh cách mạng của Đảng Lao động Việt Nam trong cuộc Tổng tiến công và nổi dậy Xuân 1975 là", "opts": ["lựa chọn đúng địa bàn và chủ động tạo thời cơ tiến công.", "đi từ khởi nghĩa từng phần tiến lên chiến tranh cách mạng.", "kết hợp tiến công và khởi nghĩa của lực lượng vũ trang.", "kết hợp đánh thắng nhanh và đánh chắc, tiến chắc."], "a": 0}, {"tag": "BÀI 8", "q": "Hội nghị nào của Đảng đã xác định kẻ thù của cách mạng miền Nam là đế quốc Mĩ và tập đoàn Nguyễn Văn Thiệu?", "opts": ["Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 8 (tháng 5-1941).", "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 15 (tháng 1-1959).", "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 21 (tháng 7-1973).", "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 24 (tháng 9-1975)."], "a": 2}, {"tag": "BÀI 8", "q": "Chiến dịch mở đầu cuộc tổng tiến công và nổi dậy Xuân 1975 ở Việt Nam là", "opts": ["chiến dịch Đường 14 – Phước Long.", "chiến dịch Tây Nguyên.", "chiến dịch Huế - Đà Nẵng.", "chiến dịch Hồ Chí Minh."], "a": 1}, {"tag": "BÀI 8", "q": "Chiến dịch Hồ Chí Minh (1975) ở Việt Nam, lúc đầu có tên gọi là", "opts": ["Chiến dịch giải phóng Sài Gòn – Gia Định.", "Chiến dịch giải phóng miền Nam.", "Chiến dịch Sài Gòn.", "Chiến dịch chống “Bình định – Lấn chiếm”."], "a": 0}, {"tag": "BÀI 8", "q": "Nội dung nào dưới đây phản ánh đúng giá trị của chiến thắng Đường số 14 - Phước Long (tháng 1 - 1975) đối với việc củng cố quyết tâm và hoàn thành kế hoạch giải phóng miền Nam của Đảng Lao động Việt Nam?", "opts": ["Trận mở màn chiến lược.", "Trận trinh sát chiến lược.", "Trận nghi binh chiến lược.", "Trận tập kích chiến lược."], "a": 1}, {"tag": "BÀI 8", "q": "Sự kiện nào đánh dấu sự thất bại hoàn toàn của chiến lược “Việt Nam hóa chiến tranh” của Mĩ ở miền Nam Việt Nam?", "opts": ["Trận nghi binh chiến lược.", "Trận trinh sát chiến lược.", "Cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975.", "Trận “Điện Biên Phủ trên không” cuối năm 1972."], "a": 2}, {"tag": "BÀI 8", "q": "Cuộc kháng chiến chống Mĩ cứu nước của nhân dân Việt Nam (1954- 1975) kết thúc thắng lợi đã", "opts": ["cổ vũ mạnh mẽ phong trào đấu tranh vũ trang ở các nước Đông Nam Á.", "mở ra kỷ nguyên cả nước hòa bình, độc lập, thống nhất, đi lên chủ nghĩa xã hội.", "kết thúc cuộc kháng chiến chống đế quốc Mĩ trên phạm vi cả nước.", "đưa miền Bắc tiến lên xây dựng chủ nghĩa xã hội."], "a": 1}, {"tag": "BÀI 8", "q": "Sau khi kí hiệp định Pari về kết thúc chiến tranh ở Việt Nam (1973), cuộc đấu tranh ở Việt Nam vẫn phải tiếp tục vì", "opts": ["Mỹ chưa rút quân đội về nước theo thoả thuận.", "Mỹ đã thay đổi chiến lược chiến tranh ở miền Nam.", "Mỹ thương lượng với Liên Xô để cô lập Việt Nam.", "quân đội Sài Gòn chưa bị đánh bại trên chiến trường."], "a": 3}, {"tag": "BÀI 8", "q": "Từ năm 1954 - 1975, Mỹ thực hiện các chiến lược chiến tranh ở Việt Nam không chỉ nhằm chống phá cách mạng nước ta mà còn nhằm", "opts": ["thực hiện tham vọng thiết lập trật tự thế giới hai cực.", "bảo vệ hệ thống thuộc địa của chủ nghĩa thực dân cũ.", "mở rộng phạm vi ảnh hưởng của chủ nghĩa đế quốc.", "xoa dịu mâu thuẫn đang nảy sinh trong lòng nước Mỹ. C."], "a": 2}];
+const tfData = [{"tag": "BÀI 8", "stem": "Đọc đoạn tư liệu sau đây:\n“Với sự giúp đỡ của Mĩ, Diệm giành được sự ủng hộ của tổng thống Ai-xen-hao và có thể bất chấp cả Bảo Đại lẫn hiệp định Giơ-ne-vơ. Diệm không làm theo điều khoản về một cuộc tổng tuyển cử tự do có sự giám sát năm 1956 trên cả Việt Nam để có một chính phủ trên toàn đất nước. Thay vào đó, Diệm tạo ra một cuộc tổng tuyển cử rõ ràng gian lận chỉ ở Nam Việt Nam để chống lại Bảo Đại và đã giành được 98.6% số phiếu bầu”.\n(Giô-dép A.am-tơ, Lời phán quyết về Việt Nam. NXB Quân đội nhân dân, 1985, tr. 46, Nguyễn Tấn Cư dịch)", "items": [{"t": "Đoạn trích cho thấy Ngô Đình Diệm đã tiến hành tổng tuyển cử tự do trên cả Việt Nam.", "a": false}, {"t": "Giô-dép A.am-tơ khẳng định Mĩ đã dựng lên chính quyền Ngô Đình Diệm.", "a": true}, {"t": "Đoạn trích nói lên những hành động phá hoại hiệp định Giơ-ne-vơ của Mĩ và Ngô Đình Diệm.", "a": true}, {"t": "Đoạn trích cung cấp đầy đủ bối cảnh lịch sử của cuộc kháng chiến chống Mĩ cứu nước (1954-1975).", "a": false}]}, {"tag": "BÀI 8", "stem": "Đọc đoạn tư liệu sau đây:\n“Ngày 7-4-1975, Đại tướng Võ Nguyên Giáp thay mặt Quân ủy Trung ương và Bộ Tổng Tư lệnh ra mệnh lệnh cho các cánh quân: “Thần tốc, thần tốc hơn nữa; táo bạo, táo bạo hơn nữa, tranh thủ từng giờ, từng phút xốc tới mặt trận, giải phóng miền Nam, Quyết chiến và toàn thắng” ...\n(Võ Nguyên Giáp, Tổng hành dinh trong mùa xuân toàn thắng, NXB Chính trị quốc gia, tr. 278, 280)", "items": [{"t": "Tổng hành dinh trong mùa xuân toàn thắng là tác phẩm lịch sử của Đại tướng Võ Nguyên Giáp viết về chiến dịch Điện Biên Phủ.", "a": false}, {"t": "Đại tướng Võ Nguyên Giáp đưa ra mệnh lệnh, khẩu hiệu, phương châm của cuộc tổng tiến công giải phóng miền Nam năm 1975.", "a": true}, {"t": "Cuộc tổng tiến công và nổi dậy xuân năm 1975 chỉ được khôi phục qua tác phẩm Tổng hành dinh trong mùa xuân toàn thắng.", "a": false}, {"t": "Tổng hành dinh trong mùa xuân toàn thắng là tác phẩm có giá trị trên nhiều lĩnh vực.", "a": true}]}, {"tag": "BÀI 8", "stem": "Đọc đoạn tư liệu sau đây:\n“...cuộc chiến tranh của Mĩ dưới thời Níchxơn cũng được tăng cường và mở rộng ra toàn Đông Dương. Có điều khác với Giônxơn, là Níchxơn đã tận dụng triệt để xương máu của người bản xứ vào những mục tiêu chiến lược ở Việt Nam và Đông Dương. Với “Việt Nam hóa” chiến tranh, xương máu của người Mĩ có giảm, nhưng vai trò “cố vấn” của Mĩ ngày càng quan trọng, những điều kiện vật chất của Mĩ để thực hiện chương trình “Việt Nam hóa” chiến tranh ngày càng lớn.\n(Lê Mậu Hãn (chủ biên), Đại cương lịch sử Việt Nam, tập 3, NXB Giáo dục, 2002, tr. 222, 223)", "items": [{"t": "Cuộc chiến tranh của Mĩ ở Việt Nam dưới thời Níchxơn được tăng cường và mở rộng ra toàn Đông Nam Á.", "a": false}, {"t": "Chiến lược “Việt Nam hóa” chiến tranh sử dụng quân Mĩ, quân đồng minh, cố vấn Mĩ, quân Ngụy, Việt cộng, trong đó quân Ngụy là chủ yếu.", "a": false}, {"t": "Chiến lược “Việt Nam hóa” chiến tranh ngày càng mở rộng phạm vi và ác liệt so với các chiến lược chiến tranh của Mĩ ở Việt Nam trước đó.", "a": true}, {"t": "Mĩ đầu tư điều kiện vật chất ngày càng lớn và sử dụng nhiều biện pháp mới vào chiến lược “Việt Nam hóa” chiến tranh hòng tiêu diệt lực lượng cách mạng và nhân dân Việt Nam.", "a": true}]}, {"tag": "BÀI 8", "stem": "Cho bảng dữ kiện về các chiến lược chiến tranh của Mĩ ở miền Nam Việt Nam (1961-1973):", "items": [{"t": "Chiến lược “Chiến tranh đặc biệt” được tiến hành bằng quân đội Mĩ, quân đồng minh của Mĩ và quân đội Sài Gòn.", "a": false}, {"t": "Chiến lược “Chiến tranh cục bộ” và “Việt Nam hóa” chiến tranh đều có sự tham gia của quân đội Mĩ, quân đồng minh của Mĩ.", "a": false}, {"t": "Cả ba chiến lược chiến tranh của Mĩ đều tiến hành các cuộc hành quân càn quét lực lượng cách mạng Việt Nam.", "a": true}, {"t": "Trong các năm từ 1961 - 1973, Mĩ ngày càng tăng cường chiến tranh xâm lược Việt Nam.", "a": true}], "table": [["Nội dung", "Chiến lược chiến tranh đặc biệt", "Chiến lược chiến tranh cục bộ", "Chiến lược “Việt Nam hóa” chiến tranh"], ["Thời gian", "1961-1965", "1965-1968", "1969-1973"], ["Khái niệm", "Là loại hình chiến tranh xâm lược thực dân mới được tiến hành bằng quân đội Sài Gòn, dưới sự chỉ huy của hệ thống cố vấn Mĩ, dựa vào trang bị vũ khí và phương tiện kĩ thuật của Mĩ.", "Là loại hình chiến tranh được tiến hành chủ yếu bằng quân đội Mĩ, kết hợp với quân đồng minh của Mĩ và quân đội Sài Gòn.", "Là loại hình chiến tranh được tiến hành chủ yếu bằng lực lượng quân đội Sài Gòn, có sự phối hợp đáng kể về hỏa lực, không quân, hải quân, hậu cần Mĩ và do cố vấn Mĩ chỉ huy."], ["Biện pháp tiến hành", "Mĩ tăng cường viện trợ cho chính quyền Ngô Đình Diệm, dồn dân lập “ấp chiến lược” sử dụng chiến thuật mới “trực thăng vận”, “thiết xa vận”.", "Quân Mĩ mở hàng loạt các cuộc hành quân “tìm diệt” và “bình định” ở miền Nam, chiến tranh phá hoại miền Bắc.", "Quân Mĩ và quân đồng minh rút dần khỏi chiến trường, tăng cường lực lượng cho quân đội Sài Gòn, mở rộng chiến tranh ra toàn Đông Dương."]]}, {"tag": "BÀI 8", "stem": "Cho đoạn tư liệu sau:\n“... Hội nghị lần thứ 15 của BCHTƯ Đảng được tiến hành tại Hà Nội. Hội nghị đã phân tích đặc điểm tình hình đặc thù của cách mạng và mâu thuẫn chủ yếu của xã hội miền nam từ sau khi cuộc kháng chiến chống pháp kết thúc. Hội nghị chỉ rõ: “Con đường phát triển cơ bản của cách mạng Việt Nam ở Việt Nam là khởi nghĩa giành chính quyền về tay nhân dân. Theo tình hình cụ thể và yêu cầu hiện nay của cách mạng thì con đường đó là lấy sức mạnh của quần chúng dựa vào lực lượng chính trị của quần chúng là chủ yếu, kết hợp với lực lượng vũ trang để đánh đổ quyền thống trị của đế quốc và phong kiến, dựng lên chính quyền cách mạng của nhân dân”.\n(Trích Đại cương Lịch sử Việt Nam, tập III. NXB Giáo Dục. Năm 2006. Tr165)", "items": [{"t": "Nghị quyết của Hội nghị 15 BCHTƯ Đảng đã chỉ ra con đường đấu tranh chống Mĩ và chính quyền tay sai của nhân dân miền Nam.", "a": true}, {"t": "Nguyên nhân khách quan dẫn đến phong trào “Đồng khởi” của nhân dân miền Nam Việt Nam là nghị quyết của Hội nghị 15 BCHTƯ Đảng.", "a": false}, {"t": "Phong trào “Đồng khởi” của nhân dân miền Nam (1959-1960) là kết quả của việc tiến hành bạo lực cách mạng của quần chúng nhân dân, trong đó đối tượng chủ yếu phong kiến tay sai.", "a": false}, {"t": "Nghị quyết 15 làm xoay chuyển tình thế, đưa cách mạng miền Nam bước vào giai đoạn Tổng tiến công chiến lược trên toàn miền Nam.", "a": false}]}, {"tag": "BÀI 8", "stem": "Cho đoạn tư liệu sau:\n“.... Trên cơ sở khẳng định kẻ thù vẫn là đế quốc Mĩ và tay sai Nguyễn Văn Thiệu - kẻ đang phá hoại hòa bình, ngăn cản nhân dân ta đi tới độc lập, tự do, thống nhất Tổ quốc, Hội nghị của Đảng nêu rõ nhiệm vụ cơ bản của cách mạng miền Nam trong giai đoạn hiện tại là tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân và nhấn mạnh trong bất cứ tình huống cũng phải tiếp tục con đường cách mạng bạo lực, phải nắm vững chiến lược tiến công, kiên quyết đấu tranh trên cả ba mặt trận quân sự, chính trị, ngoại giao, với tính chủ động, linh hoạt cao, không ngừng giữ vững và phát triển lực lượng cách mạng về mọi mặt, đánh thắng từng bước và chủ động trong mọi tình huống, đưa cách mạng miền Nam tiến lên.”\n(Trích Đại cương Lịch sử Việt Nam, tập III. NXB Giáo Dục. Năm 2006. Tr258)", "items": [{"t": "Đoạn trích trong tư liệu đề cập đến Hội nghị 15 của BCHTƯ Đảng.", "a": false}, {"t": "Sau Hiệp định Pari, đất nước chưa được độc lập, thống nhất hoàn toàn do Mĩ vẫn tiếp tục chiến lược “Việt Nam hóa chiến tranh”.", "a": true}, {"t": "Điểm tương đồng trong Nghị quyết 21 và Nghị quyết 15 của Đảng là đấu tranh trên cả ba mặt trận quân sự, chính trị và ngoại giao.", "a": false}, {"t": "Kết quả của việc “tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân” là Đại thắng mùa xuân năm 1975.", "a": true}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (chia đều cho các ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function tableHTML(rows) {
+  if (!rows || !rows.length) return '';
+  const head = '<tr>' + rows[0].map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  const body = rows.slice(1).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+  return '<div class="tf-table-wrap"><table class="tf-table">' + head + body + '</table></div>';
+}
+
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}${tableHTML(q.table)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ ${q.items.length} ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = q.items.map(() => null);
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/' + q.items.length + ' ý';
+      answeredPts++;
+      scorePts += right/q.items.length;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / card.querySelectorAll('.tf-item').length; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

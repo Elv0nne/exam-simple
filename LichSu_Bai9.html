@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch sử 12 — Ôn tập · Bài 9</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+
+  .tf-table-wrap { overflow-x:auto; margin-top:10px; }
+  .tf-table { border-collapse:collapse; width:100%; font-style:normal; font-size:0.82rem; color:var(--ink); }
+  .tf-table th, .tf-table td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; line-height:1.4; }
+  .tf-table th { background:rgba(0,0,0,0.05); font-weight:700; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP LỊCH SỬ 12 · BÀI 9</div>
+  <h1>Lịch sử</h1>
+  <p class="sub">Bài 9 · Cuộc đấu tranh bảo vệ Tổ quốc từ sau tháng 4-1975 đến nay — 30 câu trắc nghiệm &amp; 4 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (mặc định theo thứ tự đề gốc)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "BÀI 9", "q": "Một trong những nội dung thuận lợi của cách mạng Việt Nam từ sau tháng 4-1975 là", "opts": ["được sự lãnh đạo của Đảng.", "Mỹ dỡ bỏ những cấm kinh tế.", "Khơ-me đỏ nên nắm quyền.", "Trung Quốc cải cách, mở cửa."], "a": 0}, {"tag": "BÀI 9", "q": "Một trong những nội dung khó khăn của cách mạng Việt Nam từ sau tháng 4/1975 là", "opts": ["có được sự lãnh đạo của Đảng.", "hậu quả chiến tranh nặng nề.", "Khơ-me đỏ nên nắm quyền.", "Trung Quốc cải cách, mở cửa."], "a": 1}, {"tag": "BÀI 9", "q": "Sau khi lên nắm quyền (4/1975) chính quyền Pôn-Pốt đã có hành động nào sau đây?", "opts": ["Đi thăm Mỹ để mở rộng quan hệ đối ngoại cho Cam-pu-chia.", "Ủng hộ hết lòng cho công cuộc xây dựng đất nước Việt Nam.", "Phát động chiến tranh xâm lược biên giới Tây Nam Việt Nam.", "Liên kết với các nước Đông Nam Á để chống lại Trung Quốc."], "a": 2}, {"tag": "BÀI 9", "q": "Một trong những hành động khiêu khích, xâm phạm lãnh thổ của chính quyền Pôn-pốt đối với Việt Nam sau ngày 30/4/1975 là", "opts": ["tổ chức cho người Khơ-me ở Việt Nam biểu tình.", "phái biệt kích để xâm nhập vào Hà Nội phá hoại.", "cho máy bay thả bom để phong tỏa cửa sông lớn.", "xâm nhập vào vùng biên giới trên đất liền Việt Nam."], "a": 3}, {"tag": "BÀI 9", "q": "Một trong những nơi ghi dấu tội ác của tập đoàn Khơ-me đỏ đối với nhân dân Việt Nam là", "opts": ["An Giang.", "Cà Mau.", "Bạc Liêu.", "Cần Thơ."], "a": 0}, {"tag": "BÀI 9", "q": "Nội dung nào sau đây phản ánh đúng tình hình quan hệ Việt - Trung từ giữa năm 1975?", "opts": ["Vẫn duy trì rất tốt đẹp.", "Dần trở nên căng thẳng.", "Chuyển sang đối đầu.", "Trung Quốc xâm lược."], "a": 1}, {"tag": "BÀI 9", "q": "Nội dung phản ánh không đúng tình hình của mối quan hệ Việt-Trung từ giữa năm 1975 là Trung Quốc", "opts": ["chấm dứt viện trợ kinh tế.", "rút các chuyên gia về nước.", "xâm phạm khu vực biên giới.", "ủng hộ Việt Nam toàn diện."], "a": 3}, {"tag": "BÀI 9", "q": "Một trong những nơi diễn ra các trận đánh quyết liệt của quân và dân Việt Nam chống lại sự xâm lược của quân Trung Quốc (1979) là", "opts": ["Cao Bằng.", "Thái Nguyên.", "Nam Định.", "Phú Thọ."], "a": 0}, {"tag": "BÀI 9", "q": "Âm mưu của Trung Quốc khi tấn công Việt Nam năm 1979 là", "opts": ["thần tốc, táo bạo, bất ngờ.", "đánh nhanh thắng nhanh.", "đánh ăn chắc, tiến ăn chắc.", "chinh phục từng gói nhỏ."], "a": 1}, {"tag": "BÀI 9", "q": "Sau khi Trung Quốc tuyên bố rút quân (5/3/1979), tình hình biên giới Việt Trung như thế nào?", "opts": ["Trở lại bình thường.", "Đã yên bình trở lại", "Tiếp tục căng thẳng.", "Liên Xô can thiệp."], "a": 2}, {"tag": "BÀI 9", "q": "Sau Đại thắng mùa xuân 1975, Hoàng Sa và Trường Sa do quốc gia nào sau đây quản lý?", "opts": ["Việt Nam.", "Trung Quốc.", "Liên Xô.", "Triều Tiên."], "a": 0}, {"tag": "BÀI 9", "q": "Một trong những hành động thực thi chủ quyền của Chính phủ Việt Nam đối với quần đảo Trường Sa và Hoàng Sa là", "opts": ["đưa lực lượng ra thực thi chủ quyền.", "xây dựng các sân bay quốc tế lớn.", "đã xây dựng nhiều căn cứ quân sự.", "cho Mỹ thuê lại các bến cảng ở đảo."], "a": 0}, {"tag": "BÀI 9", "q": "Tháng 3 năm 1988, Trung Quốc đã sử dụng lực lượng lớn tấn công vào đảo", "opts": ["Phú Lâm.", "Gạc Ma.", "Đá Bắc.", "Hữu Nhật."], "a": 1}, {"tag": "BÀI 9", "q": "Ngay khi Trung Quốc tấn công vào các đảo thuộc quần đảo Trường Sa, Chính phủ Việt Nam đã có một trong những hành động nào sau đây?", "opts": ["Tổ chức hạm đội để chiếm lại.", "Thông báo cho Liên Hợp quốc.", "Ra lệnh Tổng động viên cả nước.", "Xin viện trợ khẩn cấp từ Liên Xô."], "a": 1}, {"tag": "BÀI 9", "q": "Cơ sở pháp lý để Việt Nam bảo vệ chủ quyền biển đảo và phát triển kinh tế biển là", "opts": ["Luật biển Việt Nam.", "Tuyên bố Băng-Cốc.", "Hiến chương ASEAN.", "Tầm nhìn ASEAN 2025."], "a": 0}, {"tag": "BÀI 9", "q": "Chiến thắng biên giới Tây Nam của quân dân Việt Nam có ý nghĩa như thế nào đối với cách mạng Cam-pu-chia?", "opts": ["Tạo thời cơ thuận lợi cho cách mạng thắng lợi.", "Tiêu diệt hoàn toàn chế độ Pôn-pốt - Iêng-xê-ri.", "Tăng cường tình đoàn kết các nước Đông Nam Á.", "Tạo nên sức mạnh của Việt Nam và Cam-pu-chia."], "a": 0}, {"tag": "BÀI 9", "q": "Âm mưu của Khơ-me đỏ khi xâm phạm các vùng lãnh thổ của Việt Nam là", "opts": ["xâm lược, chống phá Việt Nam.", "bắt các ngư dân của Việt Nam.", "nhằm gây tiếng vang với quốc tế.", "tranh chấp lãnh thổ đang nổ ra."], "a": 0}, {"tag": "BÀI 9", "q": "Hành động nào sau đây thể hiện rõ ràng nhất âm mưu chống phá Việt Nam của bọn bành trướng Trung Quốc năm 1979?", "opts": ["Can thiệp vào cuộc kháng chiến của Việt Nam.", "Hợp tác với Mỹ cấm vận Việt Nam trên mọi mặt.", "Dùng 60 vạn quân tấn công toàn tuyến biên giới.", "Ký với Anh và Pháp bản thông cáo Thượng Hải."], "a": 2}, {"tag": "BÀI 9", "q": "Bản chất hai cuộc chiến tranh biên giới Tây Nam và biên giới phía Bắc của nhân dân Việt Nam là", "opts": ["cuộc chiến tranh bảo vệ Tổ quốc.", "xung đột, tranh chấp biên giới.", "để xác lập địa vị số một châu Á.", "chiến tranh thống nhất đất nước."], "a": 0}, {"tag": "BÀI 9", "q": "Nguyên chủ quan quyết định thắng lợi của hai cuộc chiến tranh bảo vệ biên giới năm 1979 là", "opts": ["quân đội Trung Quốc còn yếu.", "truyền thống dân tộc, yêu nước.", "sự ủng hộ giúp đỡ của quốc tế.", "đoàn kết ba nước Đông Dương."], "a": 1}, {"tag": "BÀI 9", "q": "Nguyên tắc giải quyết các tranh chấp trên Biển Đông của Chính phủ Việt Nam là", "opts": ["giải quyết bằng biện pháp hòa bình.", "sẵn sàng sử dụng vũ lực để tự vệ.", "liên minh quân sự với Mỹ, Anh.", "xây dựng đặc khu tại Trường Sa."], "a": 0}, {"tag": "BÀI 9", "q": "Tổ chức nào sau đây có vai trò đoàn kết toàn dân tộc Việt Nam trong việc bảo vệ chủ quyền đất nước", "opts": ["Ban Chấp hành Trung ương.", "Mặt trận Tổ quốc Việt Nam.", "Ban Tuyên giáo Trung ương.", "Ban Dân vận Trung ương."], "a": 1}, {"tag": "BÀI 9", "q": "Nguyên nhân mang tính truyền thống dẫn đến thắng lợi của cuộc chiến tranh bảo vệ biên giới phía Tây Nam và biên giới phía Bắc là", "opts": ["quân đội Trung Quốc yếu, lạc hậu.", "truyền thống yêu nước của dân tộc.", "có sự ủng hộ giúp đỡ của quốc tế.", "đoàn kết ba nước Đông Dương từ lâu."], "a": 1}, {"tag": "BÀI 9", "q": "Trong cuộc chiến tranh xâm lược biên giới phía Bắc Việt Nam (1979), Trung Quốc đã đạt được mục tiêu nào sau đây?", "opts": ["Dạy cho Việt Nam một bài học.", "Tiêu diệt bộ đội chủ lực Việt Nam.", "Phá hủy cơ sở vật chất, đường xá.", "Việt Nam đã thay đổi chính sách."], "a": 2}, {"tag": "BÀI 9", "q": "Một trong những điều kiện cơ bản để phát huy sức mạnh toàn diện của đất nước nhằm thực hiện nhiệm vụ bảo vệ Tổ quốc là", "opts": ["độc lập, tự do, dân chủ.", "hòa bình và hạnh phúc.", "dân quyền và dân sinh.", "độc lập và thống nhất."], "a": 3}, {"tag": "BÀI 9", "q": "Một trong những điểm giống về nguyên nhân thắng lợi của cuộc chiến tranh bảo vệ biên giới phía Bắc (1979) và cuộc kháng chiến chống Mỹ (1954-1975) là", "opts": ["đoàn kết của ba nước Đông Dương.", "tinh thần yêu nước của nhân dân.", "phong trào phản chiến của dân Mỹ.", "viện trợ to lớn của Liên Hợp quốc."], "a": 1}, {"tag": "BÀI 9", "q": "Bài học được rút ra từ các cuộc kháng chiến bảo vệ Tổ quốc từ năm 1945 đến nay vẫn có giá trị to lớn đối với công cuộc xây dựng đất nước hiện nay là", "opts": ["tăng cường khối đại đoàn kết toàn dân.", "liên minh chặt chẽ với Liên Xô, Trung Quốc.", "gia nhập vào các khối liên minh quân sự.", "thiết lập quan hệ chiến lược với các nước."], "a": 0}, {"tag": "BÀI 9", "q": "Nội dung nào sau đây là đường lối đối ngoại phù hợp mà Việt Nam nên thực hiện đối với Trung Quốc hiện nay?", "opts": ["Khép lại quá khứ, hợp tác kinh tế nhưng cảnh giác đề phòng.", "Tuyên truyền cổ động chống lại Trung Quốc trên mọi mặt.", "Chuẩn bị sức mạnh quân sự để tấn công quân Trung Quốc.", "Hợp tác với Nhật, Mỹ, Nga để cô lập toàn diện Trung Quốc."], "a": 0}, {"tag": "BÀI 9", "q": "Trong cuộc chiến tranh bảo vệ biên giới phía Bắc (1979), điểm chung của Tướng Sùng Lãm, Hoàng Đan là", "opts": ["nỗi khiếp sợ của quân Trung Quốc.", "đều xuất thân từ vùng đất Nghệ An", "từng là chỉ huy trưởng Quân đoàn 2.", "đều là Anh hùng Lực lượng vũ trang."], "a": 0}, {"tag": "BÀI 9", "q": "Một trong những nguyên nhân thất bại của quân Trung Quốc năm 1979 là", "opts": ["số quân Trung Quốc tham chiến còn ít.", "tinh thần chiến đấu của quân và dân ta.", "đe dọa tấn công hạt nhân của Liên Xô.", "sức mạnh các quân đoàn chủ lực của ta."], "a": 1}];
+const tfData = [{"tag": "BÀI 9", "stem": "Đọc đoạn tư liệu sau đây:\n“Về mặt khó khăn, do thắng lợi nhanh chóng của quân và dân ta, ở miền Nam ngụy quân, ngụy quyền tan rã tại chỗ; một phần lớn đang được cải tạo, nhưng một phần nhỏ vẫn lén lút hoạt động phá hoại dưới nhiều hình thức, kể cả hình thức quân sự. Các giai cấp bóc lột, tư sản, địa chủ và tầng lớp trí thức tư sản ở miền Nam chưa được cải tạo theo chủ nghĩa xã hội. Bọn tay sai của đế quốc bên ngoài đang câu kết với bọn phản cách mạng trong nước, kể cả bọn phản động đội lốt tôn giáo và bọn trùm phong kiến phản động trong các dân tộc thiểu số, nhằm chống lại ta. Nếu chúng ta không cảnh giác đề phòng, thì chúng có thể tập hợp lại để phá hoại cuộc tổng tuyển cử hoặc ít nhất cũng nhân cơ hội tổng tuyển cử mà phản tuyên truyền ta”.\n(Văn kiện Đảng toàn tập (Tập 37), Chỉ thị của Bộ Chính trị ngày 3-1-1976 về lãnh đạo cuộc tổng tuyển cử bầu Quốc hội chung của cả nước, NXB Chính trị quốc gia, 2001, tr.5).", "items": [{"t": "Sau năm 1975, đất nước Việt Nam gặp nhiều khó khăn và thử thách.", "a": true}, {"t": "Sau năm 1975, thù trong giặc ngoài tăng cường các hoạt động phá hoại.", "a": true}, {"t": "Sau năm 1975, đất nước sạch bóng kẻ thù, nhân dân phấn khởi sản xuất.", "a": false}, {"t": "Sau năm 1975, các thế lực chống phá cách mạng đã gục ngã hoàn toàn.", "a": false}]}, {"tag": "BÀI 9", "stem": "Đọc đoạn tư liệu sau đây:\n“Về phía Quân đội nhân dân Việt Nam, có một thực tế là từ sau năm 1975, hàng loạt đơn vị quân đội đã được cho giải thể. Ở vùng biên giới Tây Nam, hầu như ta không có bộ binh thường trực, nên những tháng đầu năm 1977, khi bị quân Pôn Pốt tấn công bất ngờ, ta rơi vào thế bị động và chịu tổn thất thật lớn. Bên cạnh đó, phía Việt Nam vẫn hi vọng về một phương pháp đàm phán hòa bình để giải quyết các xung đột. Tuy nhiên, tập đoàn Pôn Pốt tiến công ngày một mạnh mẽ hơn buộc quân đội Việt Nam phải mở cuộc phản công vào cuối năm 1977”.\n(Viện Sử học, Lịch sử Việt Nam thường thức, tập 2, NXB Giáo dục, Hà Nội, 2014).", "items": [{"t": "Sau năm 1975, vùng biên giới Tây Nam Việt Nam bị tập đoàn Tưởng Giới Thạch tấn công.", "a": false}, {"t": "Sau năm 1975, quân dân Việt Nam tiếp tục thực hiện cuộc đấu tranh tự vệ để bảo vệ Tổ quốc.", "a": true}, {"t": "Cuộc đấu tranh của nhân dân Việt Nam chống lại Pôn Pốt là cuộc đấu tranh giải phóng.", "a": false}, {"t": "Hành động tấn công Việt Nam của Pôn Pốt vì vi phạm nghiêm trọng chủ quyền của Việt Nam.", "a": true}]}, {"tag": "BÀI 9", "stem": "Đọc đoạn tư liệu sau đây:\n“Chiến sự xảy ra ác liệt ở xã Thanh Thủy, Minh Tân, Thanh Đức,... Tại mặt trận Vị Xuyên đã có hơn một chục sư đoàn bộ binh luân phiên tham gia chiến đấu. Các đơn vị bộ đội chủ lực của Bộ và Quân khu cùng với bộ đội địa phương, dân quân tự vệ của tỉnh và nhân dân đã quyết tâm chiến đấu giành giật với địch từng chiến hào, từng điểm cao để giữ vững chủ quyền biên giới quốc gia,... gần chục năm ròng, chưa khi nào Vị Xuyên ngớt tiếng pháo, đạn súng cối từ bên kia biên giới rót sang”.\n(Nguyễn Đức Huy, Hồi ức chiến tranh Vị Xuyên, NXB Thông tin và Truyền thông, Hà Nội, 2019, tr.66 - 67).", "items": [{"t": "Đoạn trích cho thấy cuộc chiến tranh Vị Xuyên ác liệt của quân dân Việt Nam ở biên giới phía Bắc.", "a": true}, {"t": "Đoạn trích cho thấy cuộc đấu tranh ác liệt của quân dân Việt Nam trong bảo vệ biên giới Tây Nam.", "a": false}, {"t": "Đoạn trích cho thấy cuộc đấu tranh bảo vệ biên giới phía Bắc là cuộc đấu tranh quyết liệt và triệt để.", "a": true}, {"t": "Đoạn trích cho thấy Vị Xuyên là chiến trường ác liệt giữa hai bên trong cuộc chiến bảo vệ biên giới phía Bắc.", "a": true}]}, {"tag": "BÀI 9", "stem": "Đọc đoạn tư liệu sau đây:\n“Tinh thần yêu nước cũng giống như các thứ của quý. Có khi được trưng bày trong tủ kính, trong bình pha lê, rõ ràng, dễ thấy. Nhưng cũng có khi cất giấu kín đáo trong rương, trong hòm. Bổn phận của chúng ta là làm cho những thứ của quý kín đáo ấy đều được đưa ra trưng bày. Nghĩa là phải ra sức giải thích, tuyên truyền, tổ chức, lãnh đạo, làm cho tinh thần yêu nước của tất cả mọi người đều được thực hành vào công việc yêu nước, công việc kháng chiến”.\n(Hồ Chí Minh, Toàn tập, Tập 7, NXB Chính trị Quốc gia, 2011, tr. 38 - 39).", "items": [{"t": "Đoạn trích cho thấy tinh thần yêu nước của dân tộc Việt Nam luôn tồn tại ở nhiều biểu hiện khác nhau.", "a": true}, {"t": "Đoạn trích cho thấy tinh thần yêu nước chỉ được phát huy hiệu quả khi có chiến tranh xảy ra.", "a": false}, {"t": "Đoạn trích cho thấy tinh thần yêu nước nếu được tổ chức, lãnh đạo sẽ được phát huy hiệu quả.", "a": true}, {"t": "Đoạn trích cho thấy tinh thần yêu nước chỉ tồn tại trong một thời gian nhất định của lịch sử.", "a": false}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (chia đều cho các ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function tableHTML(rows) {
+  if (!rows || !rows.length) return '';
+  const head = '<tr>' + rows[0].map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  const body = rows.slice(1).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+  return '<div class="tf-table-wrap"><table class="tf-table">' + head + body + '</table></div>';
+}
+
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}${tableHTML(q.table)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ ${q.items.length} ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = q.items.map(() => null);
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/' + q.items.length + ' ý';
+      answeredPts++;
+      scorePts += right/q.items.length;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / card.querySelectorAll('.tf-item').length; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

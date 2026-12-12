@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch sử — Ôn tập K12-GK1 · Chủ đề 3</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · GIỮA KÌ 1</div>
+  <h1>Lịch sử</h1>
+  <p class="sub">Chủ đề 3 · Cách mạng tháng Tám 1945 &amp; Kháng chiến chống thực dân Pháp (1945 – 1954) — 81 câu trắc nghiệm &amp; 10 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (đáp án đã tự trộn khi mở bài)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "BÀI 6", "q": "Một trong những địa phương giành được chính quyền sớm nhất trong Tổng khởi nghĩa tháng Tám năm 1945 là", "opts": ["Thanh Hóa.", "Quảng Nam.", "Hưng Yên.", "Cao Bằng"], "a": 1}, {"tag": "BÀI 6", "q": "Một trong những địa phương giành chính quyền sau cùng trong Tổng khởi nghĩa tháng Tám năm 1945 là", "opts": ["Cần Thơ.", "Hà Tiên.", "Móng Cái.", "Lai Châu."], "a": 1}, {"tag": "BÀI 6", "q": "Ngày 13/8/1945, Trung ương Đảng và Tổng bộ Việt Minh đã thông qua quyết định nào dưới đây?", "opts": ["Quyết định khởi nghĩa ở Hà Nội.", "Đã phát động cao trào kháng Nhật.", "Phát lệnh Tổng khởi nghĩa cả nước.", "Thống nhất lực lượng vũ Việt Nam."], "a": 2}, {"tag": "BÀI 6", "q": "Hội nghị toàn quốc của Đảng Cộng sản Đông Dương họp ở Tân Trào (14 - 15/8/1945) đã thông qua kế hoạch nào sau đây?", "opts": ["Thống nhất các lực lượng vũ trang", "Quyết định khởi nghĩa ở Hà Nội.", "Lãnh đạo toàn dân Tổng khởi nghĩa.", "Giải phóng dân tộc trong năm 1945."], "a": 2}, {"tag": "BÀI 6", "q": "Nội dung nào sau đây là điều kiện khách quan thuận lợi cho Cách mạng tháng Tám nổ ra?", "opts": ["Chiến tranh thế giới thứ hai đã bùng nổ.", "Phát xít Đức đầu hàng quân Đồng minh.", "Mỹ ném bom nguyên tử xuống Nhật Bản.", "Nhật đầu hàng Đồng minh không điều kiện."], "a": 3}, {"tag": "BÀI 6", "q": "Thời cơ khách quan thuận lợi của Cách mạng tháng Tám là sự kiện nào sau đây?", "opts": ["Nhật đảo chính lật đổ Pháp trên toàn Đông Dương (9/3/1945).", "Mỹ ném hai quả bom nguyên tử xuống Nhật (6, 9/8/1945).", "Đức đã đầu hàng quân Đồng minh vô điều kiện (9/5/1945).", "Phát xít Nhật đầu hàng Đồng minh vô điều kiện (15/8/1945)."], "a": 3}, {"tag": "BÀI 6", "q": "Sự kiện nào sau đây đánh dấu nước Việt Nam Dân chủ Cộng hòa được thành lập.", "opts": ["Hồ Chí Minh đọc Tuyên ngôn độc lập (2/9/1945).", "Đại hội quốc dân họp ở Tân Trào (8/1945).", "Hội nghị đại biểu toàn quốc của Đảng (8/1945)", "Tiến hành Tổng tuyển cử bầu Quốc hội (1/1946)."], "a": 0}, {"tag": "BÀI 6", "q": "Theo những quy định tại hội nghị Pốt-đam, việc giải giáp quân Nhật ở Đông Dương được giao cho", "opts": ["Anh.", "Pháp.", "Đức.", "Mỹ."], "a": 0}, {"tag": "BÀI 6", "q": "Ngày 9/8/1945, quân đội Liên Xô tham chiến chống Nhật ở châu Á khi đã tấn công", "opts": ["quân Đức ở Béc-lin.", "đạo quân Quan Đông.", "Nhật ở Đông Dương.", "tàn dư phát xít Đức."], "a": 1}, {"tag": "BÀI 6", "q": "Trước khi Cách mạng tháng Tám nổ ra, lực lượng thân Nhật nào sau đây tồn tại ở Việt Nam?", "opts": ["Bọn Việt Quốc và Việt Cách.", "Chính phủ kháng chiến Fulro.", "Chính phủ Trần Trọng Kim.", "Nhà nước Tin Lành Đề-ga."], "a": 2}, {"tag": "BÀI 6", "q": "Tổ chức cách mạng nào sau đây đã lãnh đạo nhân dân ta tiến hành cuộc Cách mạng tháng Tám giành được thắng lợi?", "opts": ["Đảng Cộng sản Đông Dương.", "Đảng Cộng sản Việt Nam.", "Đảng Lao động Việt Nam.", "Việt Nam Quốc dân đảng."], "a": 0}, {"tag": "BÀI 6", "q": "Hình thức đấu tranh nào sau đây không được tiến hành trong Tổng khởi nghĩa tháng Tám (1945)?", "opts": ["Quân sự.", "Chính trị.", "Binh vận.", "Nghị trường."], "a": 3}, {"tag": "BÀI 6", "q": "Trước khi Tổng khởi nghĩa tháng Tám (1945) nổ ra, Đảng Cộng sản Đông Dương đã xây dựng được căn cứ địa cách mạng nào sau đây?", "opts": ["Việt Bắc.", "Đông Bắc.", "Tây Bắc.", "Nam Bộ."], "a": 0}, {"tag": "BÀI 6", "q": "Cuộc tập dượt đầu tiên chuẩn bị cho Cách mạng tháng Tám (1945) là", "opts": ["Phong trào Đông Du.", "Phong trào Cần Vương.", "Phong trào 1930 - 1931.", "Phong trào 1936 - 1939."], "a": 2}, {"tag": "BÀI 6", "q": "Một trong những nguyên nhân khách quan dẫn tới thắng lợi của Cách mạng tháng Tám (1945) là", "opts": ["những thắng lợi của khối Đồng minh.", "sự chuẩn bị của Đảng trong 15 năm.", "tinh thần đoàn kết của nhân dân.", "sự giúp đỡ của Liên Xô, Trung Quốc."], "a": 0}, {"tag": "BÀI 6", "q": "Hành động thể hiện sự nhạy bén, kịp thời của Đảng Cộng sản Đông Dương trước những chuyển biển của tình hình thế giới vào đầu tháng 8/1945 là", "opts": ["thành lập Ủy ban dân tộc giải phóng Việt Nam.", "triệu tập Hội nghị toàn quốc của Đảng Tân Trào.", "đã gấp rút thành lập 19 ban xung phong Nam tiến.", "lập Ủy ban khởi nghĩa toàn quốc, ra quân lệnh số 1."], "a": 3}, {"tag": "BÀI 6", "q": "Đại hội Quốc dân họp ở Tân Trào (từ ngày 16 - 17/8/1945)", "opts": ["ý chí thống nhất đoàn kết và nguyện vọng của toàn dân.", "cuộc Tổng khởi nghĩa đã diễn ra và thắng lợi nhanh chóng.", "chủ trương Tổng khởi nghĩa giành chính quyền của Đảng.", "quyết tâm phối hợp với phe Đồng minh để chống phát xít."], "a": 0}, {"tag": "BÀI 6", "q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, thắng lợi ở Hà Nội, Huế, Sài Gòn có ý nghĩa", "opts": ["Tổng khởi nghĩa giành chính quyền được thắng lợi trong cả nước.", "ảnh hưởng lớn và quyết định đến các địa phương trong cả nước.", "đó là các cuộc khởi nghĩa hình mẫu trong Cách mạng tháng Tám.", "đánh dấu Cách mạng tháng mang tháng Tám giàn giành được thắng lợi hoàn toàn."], "a": 1}, {"tag": "BÀI 6", "q": "Thời cơ của Tổng khởi nghĩa tháng Tám được xác định trong khoảng thời gian từ khi", "opts": ["Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.", "Mỹ tuyên chiến với Nhật đến trước khi quân Đồng minh vào Đông Dương.", "Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.", "Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương."], "a": 3}, {"tag": "BÀI 6", "q": "Sự kiện nào dưới đây đánh dấu chế độ phong kiến ở Việt Nam đã sụp đổ hoàn toàn?", "opts": ["Giành được chính quyền ở Hà Nội.", "Vua Bảo Đại đã tuyên bố thoái vị.", "Khởi nghĩa thắng lợi trong cả nước.", "Hồ Chí Minh đọc Tuyên ngôn Độc lập."], "a": 1}, {"tag": "BÀI 6", "q": "Thắng lợi nào của nhân dân Việt Nam đã góp phần xóa bỏ chủ nghĩa phát xít trên thế giới?", "opts": ["Cách mạng tháng Tám 1945.", "Hiệp định Giơ ne vơ được ký.", "Hiệp định Pa-ris được ký kết.", "Chính quyền Xô viết thành lập."], "a": 0}, {"tag": "BÀI 6", "q": "Nguyên nhân nào sau đây là nhân tố quyết định dẫn tới thắng lợi của Tổng khởi nghĩa tháng Tám (1945)?", "opts": ["Sự lãnh đạo sáng suốt của Đảng.", "Tinh thần đoàn kết quốc tế vô sản.", "Nhật đầu hàng quân Đồng minh.", "Thắng lợi của Hồng quân Liên Xô."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những nội dung thể hiện vai trò của Mặt trận Việt Minh đối với thắng lợi của Tổng khởi nghĩa tháng Tám (1945) là", "opts": ["lực lượng quyết định.", "lực lượng xung kích.", "đoàn kết toàn dân tộc.", "chính đảng lãnh đạo."], "a": 2}, {"tag": "BÀI 6", "q": "Lực lượng nào sau đây đóng vai trò quyết định đến thắng lợi của Cách mạng tháng Tám (1945)?", "opts": ["Vũ trang.", "Chính trị.", "Trí thức.", "Nông dân."], "a": 1}, {"tag": "BÀI 6", "q": "Lực lượng nào sau đây đóng vai trò xung kích, hỗ trợ cho lực lượng chính trị trong Cách mạng tháng Tám (1945) là", "opts": ["Vũ trang.", "Công nhân", "Trí thức.", "Nông dân."], "a": 0}, {"tag": "BÀI 6", "q": "Giai cấp đông đảo hăng hái nhất tham gia cuộc Cách mạng tháng Tám (1945) là", "opts": ["Vũ trang.", "Chính trị.", "Trí thức.", "Nông dân."], "a": 3}, {"tag": "BÀI 6", "q": "Trong cuộc Cách mạng tháng Tám (1945) nhân dân Việt Nam đã giành lại chính quyền từ trong tay kẻ thù nào?", "opts": ["Nhật.", "Anh.", "Pháp.", "Mỹ."], "a": 0}, {"tag": "BÀI 6", "q": "Thắng lợi của nhân dân Việt Nam trong Cách mạng tháng Tám đã có tác động như thế nào đến phong trào cách mạng thế giới?", "opts": ["Làm thất bại chiến lược toàn cầu của Mỹ.", "Cổ vũ phong trào cách mạng trên thế giới.", "Góp phần cho sự ra đời của hơn 100 nước.", "Xây dựng vững chắc thành trì cách mạng."], "a": 1}, {"tag": "BÀI 6", "q": "Vì sao việc giành được chính quyền ở Hà Nội, Huế, Sài Gòn có tác động quan trọng đến thắng lợi của Cách mạng tháng Tám (1945)?", "opts": ["Đây là nơi đặt cơ quan đầu não của địch.", "Những tỉnh này giàu có, nhiều tài nguyên.", "Lực lượng địch ở đây bố trí mỏng và yếu.", "Đã tiêu diệt hết lực lượng của quân Nhật."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những điểm giống nhau giữa Cách mạng tháng Tám (1945) ở Việt Nam và Cách mạng tháng Mười Nga (1917) là gì?", "opts": ["Đưa nhân dân lao động làm chủ đất nước.", "Đã góp phần đánh bại chủ nghĩa phát xít.", "Đã mở ra thời kỳ hiện đại trong lịch sử.", "Làm xoay chuyển lớn cục diện thế giới."], "a": 0}, {"tag": "BÀI 6", "q": "Nội dung nào sau đây là bài học kinh nghiệm trong lãnh đạo Tổng khởi giành chính quyền năm 1945 của Đảng Cộng sản Đông Dương?", "opts": ["Phải xây dựng được khối liên minh công - nông, xây dựng đoàn kết quốc tế.", "Tổ chức, lãnh đạo quần chúng đấu tranh công khai và hợp pháp, nửa hợp pháp.", "Phải chú ý xây dựng lực lượng vũ trang hùng mạnh để quyết định chiến trường.", "Khởi nghĩa từng phần, giành chính quyền từng bộ phận, chớp thời cơ khởi nghĩa."], "a": 3}, {"tag": "BÀI 6", "q": "Bài học kinh nghiệm nào sau đây được Đảng Cộng sản Đông Dương rút ra về tập hợp, tổ chức lực lượng, phân hóa và cô lập kẻ thù trong Cách mạng tháng Tám năm 1945?", "opts": ["Thành lập mặt trận thống nhất rộng rãi trên cơ sở liên minh công - nông.", "Giải quyết tốt những yêu cầu và nguyện vọng trước mắt của quần chúng.", "Tập trung tất cả các lực lượng để tấn công nhiều kẻ thù cùng một lúc.", "Triệt để tận dụng những điều kiện khách quan và chủ quan thuận lợi."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những bài học được rút ra từ Cách mạng tháng Tám năm 1945 có ý nghĩa quan trọng trong công cuộc xây dựng và phát triển đất nước hiện nay là", "opts": ["tận dụng, phát huy truyền thống đoàn kết của nhân dân ba nước Đông Dương.", "kết hợp xây dựng lực lượng vũ trang với sức mạnh của lực lượng quốc tế.", "cần dự đoán chính xác và nhanh chóng nắm bắt thời cơ để giành thắng lợi.", "linh hoạt, quyết đoán trong việc kết hợp các hình thức đấu tranh ngoại giao."], "a": 2}, {"tag": "BÀI 6", "q": "Nhận định “Cách mạng tháng Tám là ăn may, là lấp lỗ trống quyền lực”. Đúng hay sai? Vì sao?", "opts": ["Đúng, vì khi đó trên đất nước chưa hề có một chính quyền nào hợp pháp.", "Đúng, vì quân Nhật đã đầu hàng, quân Đồng minh chưa vào Đông Dương, tạo ra khoảng trống quyền lực.", "Sai, vì Đảng, nhân dân đã có sự chuẩn bị tốt, chu đáo suốt mười lăm năm.", "Sai, vì Cách mạng tháng Tám đã nhận được sự hỗ trợ của phe Đồng minh."], "a": 2}, {"tag": "BÀI 6", "q": "Nhận định nào sau đây đúng về vai trò của Chủ tịch Hồ Chí Minh đối với thắng lợi của Cách mạng tháng Tám 1945?", "opts": ["Trực tiếp cùng với Đảng lãnh đạo cuộc Cách mạng tháng Tám thắng lợi.", "Liên hệ với Trung Quốc, Liên Xô để tranh thủ sự ủng hộ cho cách mạng.", "Lập và thông qua danh sách chính phủ lâm thời của nước Việt Nam mới.", "Trực tiếp lãnh đạo lực lượng vũ trang đánh chiếm cơ quan đầu não kẻ thù."], "a": 0}, {"tag": "BÀI 7", "q": "Cuộc tiến công chiến lược Đông Xuân 1953 -1954 của quân dân Việt Nam kết thúc thắng lợi có ý nghĩa", "opts": ["quyết định buộc Pháp kí Hiệp định Giơnevơ", "đập tan hoàn toàn ý chí xâm lược của Pháp", "bước đầu làm phá sản kế hoạch Nava của Pháp", "làm phá sản hoàn toàn kế hoạch Nava của Pháp"], "a": 2}, {"tag": "BÀI 7", "q": "Ngày 16/5/1955, toán lính Pháp cuối cùng rút khỏi đảo Cát Bà (Hải Phòng), đã đánh dấu bước ngoặt gì ở miền Bắc Việt Nam?", "opts": ["Miền Bắc chuyển sang cách mạng XHCN.", "Miền Bắc hoàn toàn giải phóng.", "Miền Bắc bắt đầu đi lên xây dựng CNXH.", "Miền Bắc chuẩn bị giải phóng."], "a": 1}, {"tag": "BÀI 7", "q": "Ngày 19-12-1946, thay mặt Trung ương Đảng và Chính phủ, Chủ tịch Hồ Chí Minh phát động toàn quốc kháng chiến chống thực dân Pháp cho thấy", "opts": ["âm mưu câu kết giữa thực dân Pháp và quân Trung Hoa dân quốc đã thất bại.", "công cuộc chuẩn bị kháng chiến lâu dài của Việt Nam đã hoàn thiện,", "nhân dân Việt Nam quyết không nhượng bộ lợi ích tối cao của dân tộc.", "Đảng và Chính phủ đã chọn đúng thời cơ để phát động cuộc kháng chiến"], "a": 2}, {"tag": "BÀI 7", "q": "Việc đàm phán và ký kết Hiệp định Sơ bộ giữa đại diện Chính phủ Việt Nam Dân chủ Cộng hòa với đại diện Chính phủ Pháp (6/3/1946) có tác dụng như thế nào?", "opts": ["Chuyển quan hệ giữa Việt Nam và Pháp từ đối đầu sang đối thoại.", "Tạo thời gian hòa bình để Việt Nam tổ chức bầu cử Quốc hội.", "Giúp Việt Nam ngăn chặn được mọi nguy cơ xung đột với Pháp.", "Thể hiện thiện chí hòa bình của hai chính phủ Việt Nam và Pháp."], "a": 0}, {"tag": "BÀI 7", "q": "Điểm khác nhau của chiến dịch Việt Bắc - thu đông năm l947 so với chiến dịch biên giới thu - đông năm 1950 của quân dân Việt Nam là về", "opts": ["Địa hình tác chiến.", "Loại hình chiến dịch", "Đối tượng tác chiến.", "Lực lượng chủ yếu"], "a": 1}, {"tag": "BÀI 7", "q": "Điểm chung về hoạt động quân sự của quân dân Việt Nam trong các chiến dịch Việt Bắc thu - đông năm 1947, Biên giới thu - đông năm 1950 và Điện Biên Phủ năm 1954 là sự kết hợp giữa", "opts": ["đánh điểm, diệt viện và đánh vận động.", "chiến trường chính và vùng sau lưng đích.", "tiến công quân sự và nổi dậy của nhân dân.", "bao vây, đánh lấn và đánh công kiên."], "a": 1}, {"tag": "BÀI 7", "q": "Đảng và Chính phủ Việt Nam quyết định phát động toàn quốc kháng chống thực dân Pháp (19 - 12 -1946) vì lí do nào sau đây?", "opts": ["Thực dân Pháp đang mở rộng cuộc đánh chiếm Nam Bộ.", "Thực dân Pháp bắt đầu đánh chiếm các đô thị ở phía Bắc.", "Nền độc lập, chủ quyền của dân tộc bị đe dọa nghiêm trọng.", "Thời gian “hai bên ngừng bắn” giữa ta và Pháp đã kết thúc."], "a": 2}, {"tag": "BÀI 7", "q": "Trong giai đoạn 1945 - 1954, sự kiện nào sau đây đã làm chuyển biến về thế và lực cho cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam?", "opts": ["Chiến thắng trong chiến dịch Điện Biên Phủ (1954).", "Pháp ngày càng lệ thuộc vào viện trợ của Mĩ (1953).", "Mĩ tăng cường viện trợ quân sự cho nước Pháp (1953).", "Mĩ can thiệp, dính líu sâu vào Đông Dương (1950)."], "a": 0}, {"tag": "BÀI 7", "q": "Nét tương đồng về nghệ thuật quân sự của chiến dịch Điện Biên Phủ và chiến dịch Hồ Chí Minh (1975) là gì?", "opts": ["Chia cắt, từng bước đánh chiếm các cơ quan đầu não của đối phương.", "Bao vây, đánh lấn, kết hợp tiến công quân sự và nổi dậy của quần chúng.", "Tập trung lực lượng, bao vây, tổ chức tiến công hợp đồng binh chủng.", "Từng bước xiết chặt vòng vây, kết hợp đánh tiêu diệt và đánh tiêu hao."], "a": 2}, {"tag": "BÀI 7", "q": "Đảng và Chính phủ Việt Nam thực hiện hòa hoãn với thực dân Pháp (1946) có tác dụng nào sau đây?", "opts": ["Chuẩn bị đầy đủ cho cuộc đối đầu với quân Trung Hoa Dân quốc.", "Là điều kiện để Việt Nam giành thắng lợi trên mặt trận ngoại giao.", "Buộc Trung Hoa Dân quốc nhanh chóng rút quân đội về nước.", "Làm thất bại âm mưu đánh nhanh thắng nhanh của thực dân Pháp."], "a": 2}, {"tag": "BÀI 7", "q": "Trong cuộc Tiến công chiến lược Đông - Xuân 1953 - 1954, quân đội và nhân dân Việt Nam thực hiện kế sách gì để đối phó với kế hoạch Nava?", "opts": ["Lừa địch để đánh địch.", "Đánh điểm, diệt viện", "Đánh vận động và công kiên.", "Điều địch để đánh địch."], "a": 3}, {"tag": "BÀI 7", "q": "Trong khoảng thời gian từ đầu tháng 9 - 1945 đến cuối tháng 12 – 1946, nhà nước Việt Nam Dân chủ Cộng hòa không gặp trở ngại nào sau đây?", "opts": ["Chỉ có một số nước Đồng minh công khai ủng hộ Việt Nam độc lập.", "Quân Đồng minh ở Việt Nam có mục tiêu chống phá cách mạng.", "Việt Nam nằm trong khu vực ảnh hưởng của các nước phương Tây.", "Chưa nước nào công nhận và đặt quan hệ ngoại giao với Việt Nam."], "a": 0}, {"tag": "BÀI 7", "q": "Bài học kinh nghiệm nào trong kháng chiến chống Pháp (1945 - 1954) được Đảng Lao động Việt Nam tiếp tục vận dụng trong kháng chiến chống Mĩ, cứu nước (1954 - 1975)?", "opts": ["Phát huy sự đoàn kết của ba nước Đông Dương, tranh thủ sự đồng thuận của quốc tế.", "Kết hợp đấu tranh chính trị và chiến tranh du kích với đấu tranh vũ trang và dân vận.", "Kết hợp sức mạnh dân tộc với sức mạnh thời đại, sức mạnh trong nước với quốc tế.", "Tăng cường đoàn kết trong nước và quốc tế thông qua hình thức mặt trận thống nhất."], "a": 2}, {"tag": "BÀI 7", "q": "Trong thời kì 1945 - 1954, các chiến dịch của quân đội và nhân dân Việt Nam đều nhằm", "opts": ["củng cố và mở rộng căn cứ địa kháng chiến Việt Bắc.", "phá âm mưu đánh nhanh, thẳng nhanh của giặc Pháp.", "hỗ trợ chiến tranh du kích ở vùng Pháp tạm bị chiếm.", "tiêu diệt được một bộ phận sinh lực của quân đội Pháp."], "a": 3}, {"tag": "BÀI 7", "q": "Ở Việt Nam, chiến dịch Điện Biên Phủ (1954) và chiến dịch Hồ Chí Minh (1975) đều", "opts": ["có sự kết hợp với nổi dậy của quần chúng.", "có sự điều chỉnh phương châm tác chiến.", "tiêu diệt được hết lực lượng của đối phương.", "là những trận đánh quyết chiến chiến lược."], "a": 3}, {"tag": "BÀI 7", "q": "Trong chiến dịch Điện Biên Phủ (1954), quân đội Việt Nam đánh Pháp bằng việc", "opts": ["Hợp đồng các binh chủng.", "Lấy lực thắng thế.", "Lấy ít địch nhiều.", "Trí tuệ thắng vũ khí hiện đại."], "a": 0}, {"tag": "BÀI 7", "q": "“Chiến dịch này là một chiến dịch lịch sử của quân đội ta, ta đánh thắng chiến dịch này có ý nghĩa quân sự và ý nghĩa chính trị quan trọng” là nhận định của Trung ương Đảng và Chủ tịch Hồ Chí Minh về chiến dịch nào trong cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam?", "opts": ["Việt Bắc thu - đông năm 1947.", "Điện Biên Phủ năm 1954.", "Biên giới thu - đông năm 1950.", "Trung Lào năm 1953."], "a": 1}, {"tag": "BÀI 7", "q": "Một trong những nguyên tắc quan trọng của Đảng và Chính phủ nước Việt Nam Dân chủ Cộng hòa khi nhân nhượng với quân Trung Hoa Dân quốc và Pháp (từ tháng 9 – 1945 đến trước 19 – 12 – 1946) là", "opts": ["đảm bảo về an ninh quốc gia.", "Đảng Cộng sản được hoạt động.", "không chấp nhận nằm trong liên hiệp của Pháp.", "tránh xung đột với nhiều kẻ thù ở cùng thời điểm."], "a": 3}, {"tag": "BÀI 7", "q": "Nội dung nào sau đây phản ánh đúng tính chất dân chủ của cuộc kháng chiến chống thực dân Pháp (1945 - 1954) ở Việt Nam?", "opts": ["Từng bước xóa bỏ các giai cấp bóc lột trong suốt cuộc kháng chiến.", "Tiến hành cuộc kháng chiến kết hợp với xây dựng chế độ mới.", "Hoàn thành mục tiêu “người cày có ruộng” trong kháng chiến.", "Chấm dứt sự bóc lột của giai cấp địa chủ ở các vùng căn cứ du kích."], "a": 1}, {"tag": "BÀI 7", "q": "Căn cứ địa trong cuộc kháng chiến chống thực dân Pháp (1945 – 1954) của nhân dân Việt Nam không phải là", "opts": ["Nơi đứng chân của lực lượng vũ trang.", "Một loại hình hậu phương kháng chiến.", "Trận địa tiến công quân xâm lược.", "Nơi đối phương bất khả xâm phạm."], "a": 3}, {"tag": "BÀI 7", "q": "Khó khăn chung của quân dân Việt Nam khi mở các chiến dịch Việt Bắc (thu – đông (1947), Biên giới thu – đông (1950) và Điện Biên Phủ (1954) là gì?", "opts": ["Đế quốc Mĩ can thiệp, dính líu và muốn quốc tế hóa chiến tranh.", "Địa bàn tác chiến đều ở miền núi, không có lợi thế cho Việt Nam.", "Xa căn cứ hậu cần kháng chiến nên công tác chuẩn bị phức tạp.", "Phong trào cách mạng trên thế giới chưa thắng lợi hoàn toàn."], "a": 2}, {"tag": "BÀI 7", "q": "Điểm chung của Cách mạng tháng Tám (1945), kháng chiến chống thực dân Pháp (1945 – 1954) ở Việt Nam là có sự kết hợp của", "opts": ["đấu tranh chính trị, quân sự và ngoại giao.", "lực lượng chính trị với lực lượng vũ trang.", "chiến tranh chính quy và du kích.", "lực lượng vũ trang ba thứ quân."], "a": 1}, {"tag": "BÀI 7", "q": "Thực tiễn về mối quan hệ giữa nguyên nhân khách quan và chủ quan dẫn đến thắng lợi của cuộc kháng chiến chống Pháp (1945 – 1954) và chống Mĩ, cứu nước (1954 – 1975) cho thấy, biện pháp quyết định để Việt Nam hội nhập quốc tế thành công là phải", "opts": ["xây dựng nguồn nhân lực chất lượng cao đáp ứng cuộc cách mạng công nghiệp 4.0.", "coi trọng quốc phòng, an ninh, chủ động đối phó trong mọi hoàn cảnh.", "coi những điều kiện chủ quan luôn giữ vai trò quyết định.", "chú trọng phát huy sức mạnh khối đại đoàn kết dân tộc."], "a": 2}, {"tag": "BÀI 7", "q": "Chiến thắng Điện Biên Phủ năm 1954 là thắng lợi quân sự lớn nhất của nhân dân Việt Nam trong cuộc kháng chiến chống Pháp (1945 - 1954), vì đã", "opts": ["dẫn tới sup đổ hoàn toàn chủ nghĩa thực dân kiểu cũ trên toàn thế giới.", "làm phá sản bước đầu Kế hoạch Nava của tư bản Pháp có Mĩ giúp đỡ.", "tác động trực tiếp buộc Pháp phải kí Hiệp định Giơnevơ (1954) về Đông Dương.", "làm thất bại âm mưu của Mĩ muốn quốc tế hóa cuộc chiến tranh ở Đông Dương."], "a": 2}, {"tag": "BÀI 7", "q": "Một điểm tương đồng của Cách mạng tháng Tám năm 1945 và cuộc kháng chiến chống pháp (1945 - 1954) ở Việt Nam là gì?", "opts": ["Lực lượng chính trị giữ vai trò quyết định thắng lợi.", "Lực lượng vũ trang giữ vai trò quyết định thắng lợi.", "Luôn sáng tạo trong phương thức sử dụng lực lượng.", "Có sự giúp đỡ to lớn của các nước xã hội chủ nghĩa."], "a": 2}, {"tag": "BÀI 7", "q": "Thực chất của những đợt cải cách ruộng đất và cải tạo quan hệ sản xuất của mạng miền Bắc Việt Nam thực hiện trong những năm 1954 - 1958 là gì?", "opts": ["Hoàn thành nốt các nhiệm vụ của cách mạng dân chủ tư sản kiểu mới.", "Chuẩn bị đầy đủ cơ sở vật chất kĩ thuật cho chế độ cộng sản chủ nghĩa.", "Chuẩn bị điều kiện trực tiếp để giương cao ngọn cờ độc lập thống nhất.", "Hoàn thành nốt nhiệm vụ của cuộc cách mạng dân tộc dân chủ nhân dân."], "a": 3}, {"tag": "BÀI 7", "q": "Sự kiện nào sau đây ở Việt Nam đã tác động tích cực đến phong trào đấu tranh giải phóng dân tộc ở các thuộc địa Pháp tại châu Phi?", "opts": ["Chiến dịch Việt Bắc thu - đông (1947).", "Pháp đang sa lầy ở Việt Nam (1954).", "Chiến thắng Điện Biên Phủ (1954).", "Chiến dịch Biên giới thu - đông (1950)."], "a": 2}, {"tag": "BÀI 7", "q": "Mục tiêu hàng đầu của quân dân Việt Nam khi mở các cuộc tiến công quân Pháp trong Đông - Xuân 1953 - 1954 và chiến dịch Điện Biên Phủ (1954) là gì?", "opts": ["Đưa cuộc kháng chiến tiến lên thắng lợi.", "Đập tan kế hoạch quân sự Nava của Pháp.", "Buộc đối phương phải phân tán binh lực.", "Tạo ra điều kiện thuận lợi cho đàm phán."], "a": 0}, {"tag": "BÀI 7", "q": "Trong thời kì kháng chiến chống Pháp (1945 – 1954), mục tiêu cao nhất của Đảng và Chính phủ Việt Nam khi mở các chiến dịch là đều", "opts": ["củng cố và mở rộng căn cứ địa kháng chiến Việt Bắc.", "phá âm mưu đánh nhanh, thắng nhanh của giặc Pháp.", "thay đổi tình thế trên chiến trường để đưa cuộc kháng chiến tiến lên.", "ép thực dân Pháp phải ngồi vào bàn đàm phán, kết thúc chiến tranh."], "a": 2}, {"tag": "BÀI 7", "q": "Nhân tố quyết định cho những thắng lợi của cuộc kháng chiếng chống pháp xâm lược (1945-1954) là gì?", "opts": ["Nắm bắt được thời cơ, vượt qua thách thức đưa đất nước tiến lên.", "Coi trọng giáo dục và khoa học – kĩ thuật là quốc sách hàng đầu.", "Đảng Cộng sản Việt Nam lãnh đạo phát huy nội lực và ngoại lực.", "Chính sách thu hút các nguồn vốn từ trong nước và của Việt kiều."], "a": 2}, {"tag": "BÀI 7", "q": "Nội dung nào sau đây phản ánh đúng tính chất dân chủ của cuộc kháng chiến chống thực dân Pháp (1945 – 1954) ở Việt Nam?", "opts": ["Chấm dứt sự bóc lột của giai cấp địa chủ ở các vùng căn cứ du kích.", "Chống đế quốc kết hợp với từng bước đem lại quyền lợi cho nông dân.", "Hoàn thành mục tiêu “người cày có ruộng” ngay trong kháng chiến.", "Từng bước xóa bỏ các giai cấp bóc lột trong suốt cuộc kháng chiến."], "a": 1}, {"tag": "BÀI 7", "q": "Kết quả lớn nhất của quân dân Việt Nam đạt được trong cuộc Tiến chiến lược Đông – Xuân 1953 – 1954 là gì?", "opts": ["Buộc Pháp phải phân tán lực lượng ra nhiều nơi để đối phó với ta.", "Làm cho kế hoạch tập trung binh lực của Pháp bị phá sản hoàn toàn.", "Pháp phải tập trung toàn binh lực ở Điện Biên Phủ để đối phó với ta.", "Tăng thêm mâu thuẫn giữa tập trung và phân tán binh lực của Pháp."], "a": 0}, {"tag": "BÀI 7", "q": "Thực tiễn qua hai cuộc kháng chiến chống Pháp (1945 – 1954) và chống Mỹ (1954- 1975) của nhân dân Việt Nam cho thấy, đấu tranh ngoại giao muốn có kết quả tốt cần phải", "opts": ["tạo nên thế và lực trên chiến trường.", "coi trọng hậu phương kháng chiến.", "tranh thủ được sự ủng hộ của các nước lớn và dư luận quốc tế.", "thực hiện đồng thời hai chiến lược cách mạng ở hai miền đất nước."], "a": 0}, {"tag": "BÀI 7", "q": "Trong khoảng thời gian từ đầu tháng 9 - 1945 đến cuối tháng 12 - 1946, nước Việt Nam Dân chủ Cộng hòa gặp trở ngại nào sau đây?", "opts": ["Mĩ biến Việt Nam thành tâm điểm của cục diện hai cực, hai phe.", "Chỉ có một số nước Đồng minh công khai ủng hộ Việt Nam độc lập.", "Mĩ viện trợ cho Pháp trong cuộc chiến tranh xâm lược Đông Dương.", "Chưa nước nào công nhận và đặt quan hệ ngoại giao với Việt Nam."], "a": 3}, {"tag": "BÀI 7", "q": "Quá trình kết thúc cuộc kháng chiến chống thực dân Pháp (1945 – 1954) và cuộc kháng chiến chống Mĩ, cứu nước (1954 – 1975) của nhân dân Việt Nam có điểm gì khác nhau?", "opts": ["Kết hợp giữa sức mạnh truyền thống của dân tộc với sức mạnh hiện tại.", "Huy động mọi nguồn lực để tạo nên sức mạnh giành thắng lợi.", "Cách thức kết hợp đấu tranh quân sự với đấu tranh ngoại giao.", "Lấy đấu tranh quân sự làm yếu tố quyết định thắng lợi trong chiến tranh."], "a": 2}, {"tag": "BÀI 7", "q": "Thắng lợi của Việt Nam trong chiến dịch Điện Biên Phủ (1954) có sự tham gia của", "opts": ["Mặt trận dân tộc giải phóng dẫn đường.", "các binh đoàn quyết thắng hỗ trợ.", "lực lượng chính trị nổi dậy hỗ trợ.", "lực lượng vũ trang làm nòng cốt."], "a": 3}, {"tag": "BÀI 7", "q": "Nhận xét nào sau đây là không đúng về bản Hiệp định Sơ bộ Việt - Pháp (ngày 6 - 3 - 1946)?", "opts": ["Là điển hình về sự chủ động của Chính phủ Việt Nam trong đấu tranh ngoại giao.", "Chuyển Pháp từ vị trí đối tác trở thành đối tượng của cách mạng Việt Nam.", "Chuyển quan hệ giữa Việt Nam và Pháp từ đối đầu quân sự sang đối thoại.", "Biến một hiệp ước hai bên thành thỏa thuận ba bên có lợi cho cách mạng."], "a": 1}, {"tag": "BÀI 7", "q": "Trong những năm 1945 - 1946, Chính phủ Việt Nam Dân chủ Cộng hòa đã thực hiện một trong những biện pháp nào sau đây nhằm bảo vệ chế độ mới?", "opts": ["Tạm gác nhiệm vụ chống nội phản để tập trung tối đa đối phó với ngoại xâm.", "Kết hợp xây dựng thực lực toàn diện với tận dụng nguồn viện trợ từ bên ngoài.", "Kiên quyết không nhân nhượng với kẻ thù để giữ vững thành quả cách mạng.", "Xây dựng thế trận lòng dân làm nền tảng sức mạnh kháng chiến, kiến quốc."], "a": 3}, {"tag": "BÀI 7", "q": "Để tăng cường xây dựng hậu phương kháng chiến, trong những năm 1951 - 1953, nhân dân Việt Nam thực hiện nhiệm vụ", "opts": ["Phát triển kinh tế thị trường.", "Bài trừ mê tín dị đoan.", "Điện khí hóa nông nghiệp.", "Điện khí hóa nông thôn."], "a": 1}, {"tag": "BÀI 7", "q": "Cuộc bầu cử Quốc hội khóa I và Hội đồng nhân dân các cấp (1946) đã có tác dụng nào sau đây đối với việc củng cố chính quyền nhân dân sau ngày Cách mạng sáng Tám 1945 thành công?", "opts": ["Nâng cao uy tín quốc tế của nước Việt Nam Dân chủ Cộng hòa.", "Đánh dấu sự ra đời của nước Việt Nam Dân chủ Cộng hòa.", "Làm cho các cơ quan tư pháp ở cơ sở được hoàn thiện.", "Làm cho bộ máy nhà nước từng bước được kiện toàn."], "a": 3}, {"tag": "BÀI 7", "q": "So với cuộc Tổng khởi nghĩa tháng Tám năm 1945, lực lượng vũ trang trong chiến dịch Điện Biên Phủ (1954) có sự khác biệt là đóng vai trò", "opts": ["quyết định thắng lợi.", "hỗ trợ, xung kích.", "mở đầu, xung kích.", "nòng cốt, chi phối."], "a": 0}, {"tag": "BÀI 7", "q": "Để bồi dưỡng sức dân, nhất là nông dân, đầu năm 1953 Đảng và Chính phủ đã có chủ trương", "opts": ["Đề ra cuộc vận động thực hành tiết kiệm.", "Phát động quần chúng triệt để giảm tô, cải cách ruộng đất.", "Đẩy mạnh sản xuất, chấn chỉnh chế độ thuế khóa.", "Tổ chức cuộc vận động lao động sản xuất, cải cách ruộng đất."], "a": 1}, {"tag": "BÀI 7", "q": "Trong thời kì 1945 – 1954, kế sách quân sự “đánh điểm, đánh diệt viện, đánh truy kích” được quân dân Việt Nam thực hiện trong", "opts": ["chiến dịch Việt Bắc thu - đông năm 1947.", "chiến dịch Biên giới thu - đông năm 1950.", "cuộc Tiến công chiến lược Đông - Xuân 1953 - 1954.", "chiến dịch Điện Biên Phủ năm 1954."], "a": 1}, {"tag": "BÀI 7", "q": "Một trong những bài học kinh nghiệm nào sau đây trong phong trào giải phóng dân tộc (1936 – 1939) được Đảng và Chính phủ Việt Nam vận dụng sáng tạo trong đấu tranh chống ngoại xâm, nội phản (1945 – 1946)?", "opts": ["Tăng cường sử dụng hình thức đấu tranh vũ trang.", "Tập trung mũi nhọn vào kẻ thù nguy hiểm nhất.", "Đẩy mạnh xây dựng mặt trận dân tộc thống nhất.", "Tranh thủ sự ủng hộ của các nước lớn trên thế giới."], "a": 1}, {"tag": "BÀI 7", "q": "Sau khi kí hiệp định Sơ bộ (6-3-1946) và Tạm ước (14-9-1946) thực dân Pháp có thái độ và hành động như thế nào?", "opts": ["Nghiêm chỉnh thi hành hiệp định", "Chuẩn bị rút quân về nước", "Tiếp tục câu kết với Trung Hoa Dân Quốc chống phá cách mạng Việt Nam", "Tìm cách phá hoại hiệp định, gây xung đột vũ trang"], "a": 3}, {"tag": "BÀI 7", "q": "Đại hội đại biểu lần thứ II của Đảng (2 - 1951) đã quyết định đưa Đảng ra hoạt động công khai lấy tên là", "opts": ["Đảng Cộng sản Đông Dương", "Đảng Lao động Việt Nam", "Đảng Lao động Đông Dương", "Đảng Cộng sản Việt Nam"], "a": 1}];
+const tfData = [{"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\n“Ngày 12/3/1945, Trung ương Đảng ra Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta”, trong đó phân tích: \"Mặc dù tình hình chính trị khủng hoảng sâu sắc, nhưng điều kiện khởi nghĩa ở Đông Dương chưa thực sự chín muồi\" và dự báo \"ba cơ hội tốt\" \"sẽ giúp cho những điều kiện khởi nghĩa ở Đông Dương chín muồi một cách mau chóng và một cao trào cách mạng nổi dậy: Chính trị khủng hoảng (quân thù không rảnh tay đối phó với cách mạng); Nạn đói ghê gớm (quần chúng oán ghét quân cướp nước); Chiến tranh đến giai đoạn quyết liệt (Đồng minh sẽ đổ bộ vào Đông Dương đánh Nhật)\".”\n(Văn kiện Đảng Toàn tập, Nxb Chính trị quốc gia, Hà Nội, 2000, tập 7, tr.366)", "items": [{"t": "Kẻ thù của nhân dân ta là Pháp – Nhật đang suy yếu và mâu thuẫn sâu sắc với nhau.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Kẻ thù đã ngã gục hoàn toàn, là điều kiện khách quan thuận lợi cho ta giành chính quyền.", "a": false, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Những điều kiện chủ quan và khách quan để nhân dân ta giành chính quyền đang đến dần.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Thời cơ cách mạng đã chín muồi để nhân dân ta đứng lên tổng khởi nghĩa giành chính quyền.", "a": false, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\nQuân lệnh số 1 của Uỷ ban khởi nghĩa toàn quốc Việt Nam (8 - 1945) có viết: “Hỡi quân dân toàn quốc! ... Phát xít Nhật đã đầu hàng Đồng minh, quân đội Nhật đã bị tan rã tại khắp các mặt trận, kẻ thù chúng ta đã ngã gục. Giờ Tổng khởi nghĩa đã đánh! Cơ hội có một cho quân dân Việt Nam vùng dậy giành lấy quyền độc lập của nước nhà...”.\n(Hệ thống tư liệu lịch sử gốc trong dạy học lịch sử ở trường phổ thông, Nguyễn Văn Ninh, tr.357)", "items": [{"t": "Kẻ thù chính của nhân dân Việt Nam trong Cách mạng tháng Tám năm 1945 là phát xít Nhật.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Phát xít Nhật đầu hàng là yếu tố khách quan thuận lợi để ta Tổng khởi nghĩa giành chính quyền.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Thời cơ “ngàn năm có một” cho Tổng khởi nghĩa kết thúc khi phát xít Nhật đầu hàng.", "a": false, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Cách mạng muốn thành công cần đúng thời cơ và điều kiện khách quan là yếu tố quyết định thắng lợi.", "a": false, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau:\nNói về thắng lợi của Cách mạng tháng Tám, Bác đã viết: “Vì sao có cuộc thắng lợi đó? Một phần là vì tình hình quốc tế thuận tiện cho ta. Nhất là vì lực lượng của cuộc toàn dân đoàn kết. Tất cả các dân tộc, các giai cấp, các địa phương, các tôn giáo đều nổi dậy theo lá cờ Việt Minh để tranh lại quyền độc lập cho tổ quốc. Lực lượng toàn dân là lực lượng vĩ đại hơn hết. Không ai thắng được lực lượng đó”.\n(Hồ Chí Minh toàn tập, tập 4, 4/2010, tr.19)", "items": [{"t": "Tình hình quốc tế mà Bác nhắc trong đoạn trích là Liên Xô, Trung Quốc giúp đỡ ta.", "a": false, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Sức mạnh đoàn kết của toàn dân là một trong những nhân tố quan trọng làm nên thắng lợi của Cách mạng tháng Tám.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Chủ trương đại đoàn kết toàn dân của Người tiếp tục được phát huy trong công cuộc xây dựng và phát triển đất nước hiện nay.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}, {"t": "Cách mạng tháng Tám năm 1945 để lại bài học kinh nghiệm về nhận biết thời cơ và chớp thời cơ.", "a": true, "note": "Đáp án file gốc không ghi — suy luận theo nội dung bài."}]}, {"tag": "BÀI 6", "stem": "Cho đoạn tư liệu sau đây:\n“Cách mạng tháng Tám năm 1945 ở nước ta giành được thắng lợi trong thời đại cách mạng vô sản. Nó phản ánh tính chất thời đại, mang lại những nhận thức mới mẻ và triệt để trong quan niệm cũng như giải pháp để giải quyết vấn đề độc lập dân tộc. Từ thắng lợi đó, nhận thức của chúng ta đã vượt qua những mâu thuẫn và hạn chế trong việc giải quyết vấn đề độc lập dân tộc theo lập trường phong kiến và tư sản”.\n(Ban chỉ đạo Tổng kết chiến tranh thuộc Bộ Chính trị, Chiến tranh cách mạng Việt Nam 1945 – 1975 thắng lợi và bài học, NXB Chính trị quốc gia, Hà Nội, 2000, tr.68)", "items": [{"t": "Đoạn tư liệu trên đề cập đến ý nghĩa của Cách mạng tháng Tám năm 1945 ở Việt Nam.", "a": true}, {"t": "Cách mạng tháng Tám năm 1945 góp phần thực hiện mục tiêu dân tộc và thời đại.", "a": true}, {"t": "Thực tiễn cho thấy Cách mạng tháng Tám (1945) ở Việt Nam diễn ra trên quy mô toàn quốc, giải quyết được triệt để mâu thuẫn cơ bản trong xã hội.", "a": false}, {"t": "Cách mạng tháng Tám (1945) ở Việt Nam đặt dưới sự lãnh đạo thống nhất của chính đảng vô sản đã lên cầm quyền, có sự kết hợp đấu tranh vũ trang với chính trị.", "a": false}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\nĐảng Cộng sản Đông Dương đã có quá trình chuẩn bị liên tục trong suốt 15 năm. Lực lượng chính trị, lực lượng vũ trang, căn cứ địa cách mạng từng bước được xây dựng, củng cố; quần chúng được tập dượt đấu tranh. Trong quá trình khởi nghĩa giành chính quyền, có sự phối hợp sáng tạo giữa các lực lượng và hình thức đấu tranh.", "items": [{"t": "Đảng Cộng sản Đông Dương trực tiếp lãnh đạo Cách mạng tháng Tám thành công.", "a": true}, {"t": "Quá trình chuẩn bị cho Cách mạng tháng Tám năm 1945 ở Việt Nam kéo dài 15 năm.", "a": true}, {"t": "Quần chúng được tập dượt đấu tranh góp phần xây dựng lực lượng chính trị hùng hậu.", "a": true}, {"t": "Đấu tranh vũ trang đóng vai trò nòng cốt, quyết định trong thắng lợi của Cách mạng tháng Tám năm 1945 ở nước ta.", "a": false}]}, {"tag": "BÀI 6", "stem": "Cho đoạn tư liệu sau đây:\n“Thắng lợi của Cách mạng tháng Tám là thắng lợi của đường lối giương cao ngọn cờ dân tộc, dân chủ của Đảng, kết hợp đúng đắn hai nhiệm vụ chống đế quốc và chống phong kiến, coi trọng nhiệm vụ chống đế quốc. […] Đó là thắng lợi của đường lối đấu tranh kiên quyết và khôn khéo sử dụng các loại hình bạo lực cách mạng, kết hợp chính trị và vũ trang, lấy lực lượng chính trị của quần chúng giữ vai trò quyết định; kết hợp nông thôn và thành thị, kết hợp các loại hình thức đấu tranh hợp pháp và không hợp pháp, từ thấp lên cao, từ khởi nghĩa từng phần tiến lên tổng khởi nghĩa”.\n(Ban chỉ đạo Tổng kết chiến tranh thuộc Bộ Chính trị, Chiến tranh cách mạng Việt Nam 1945 – 1975 thắng lợi và bài học, NXB Chính trị quốc gia, Hà Nội, 2000, tr.62, 63)", "items": [{"t": "Cách mạng tháng Tám sử dụng bạo lực cách mạng, coi trọng nhiệm vụ chống phong kiến hơn chống đế quốc.", "a": false}, {"t": "Thắng lợi của Cách mạng tháng Tám đã hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân trên cả nước.", "a": false}, {"t": "Thắng lợi của Tổng khởi nghĩa tháng Tám có sự kết hợp hài hoà giữa địa bàn nông thôn và thành thị, mở ra kỷ nguyên giải phóng xã hội, giải phóng con người.", "a": true}, {"t": "Cách mạng tháng Tám có tính chất dân tộc điển hình vì đã xây dựng được một hình thức chính quyền nhà nước rộng rãi hơn chính quyền công nông.", "a": true}]}, {"tag": "BÀI 7", "stem": "Đọc đoạn tư liệu sau đây:\n“Ngày 23/12/1946, chiến sĩ “Quyết tử quân” Nguyễn Văn Thiềng đã dùng bom ba càng đánh hỏng một xe tăng của quân Pháp ở ngã tư Bà Triệu - Trần Quốc Toản (Hà Nội). Đến trận đánh buổi chiều, Nguyễn Văn Thiềng lại một lần nữa cầm bom ba càng lao vào xe tăng địch và hy sinh, khoảnh khắc đó đã được nghệ sĩ nhiếp ảnh Nguyễn Bá Khoản ghi lại. Bức ảnh trở thành biểu tượng của tinh thần “Quyết tử để Tổ quốc quyết sinh” trong kháng chiến chống Pháp.”\n(Sách giáo khoa Lịch sử 12, Cánh diều, trang 36)", "items": [{"t": "Tư liệu trên nói về cuộc chiến đấu toàn quốc kháng chiến tại thủ đô Hà Nội năm 1946.", "a": true}, {"t": "Quyết tử quân là những chiến sĩ cảm tử có nhiệm vụ chặn đánh quân Pháp tại Hà Nội.", "a": true}, {"t": "Sau cuộc chiến đấu ở các đô thị Bắc vĩ tuyến 16, thực dân Pháp buộc phải chuyển sang đánh lâu dài với Việt Nam.", "a": false}, {"t": "Tư liệu trên là một minh chứng cho ý chí quật cường, “thà hy sinh tất cả chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ” của đồng bào và chiến sĩ cả nước nói chung và quân, dân thủ đô Hà Nội nói riêng trong 60 ngày đêm.", "a": true}]}, {"tag": "BÀI 7", "stem": "Đọc đoạn tư liệu sau đây:\n“Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng nhân nhượng, thực dân Pháp càng lấn tới, vì chúng quyết tâm cướp nước ta lần nữa... Chúng ta thà hy sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ”.\n(Hồ Chí Minh toàn tập, Nxb Chính trị quốc gia, H. 2002, t.4, tr.480 - 481)", "items": [{"t": "Tư liệu trên nói về thiện chí hòa bình của nhân dân Việt Nam và dã tâm cướp nước ta của thực dân Pháp.", "a": true}, {"t": "Tư liệu trên là lời khẳng định tinh thần chỉ đạo toàn dân phải tiến hành kháng chiến toàn diện.", "a": false}, {"t": "Lời khẳng định ý chí sắt đá của toàn Đảng, toàn quân, toàn dân Việt Nam quyết tâm đấu tranh chống Pháp đi đến thắng lợi cuối cùng.", "a": true}, {"t": "Khả năng hòa hoãn đã hết, chúng ta không còn con đường nào khác ngoài việc quyết định phát động toàn quốc kháng chiến.", "a": true}]}, {"tag": "BÀI 7", "stem": "Đọc đoạn tư liệu sau đây:\n“Trong bức thư gửi cán bộ, chiến sĩ trước ngày nổ súng (10/3/1954), Đại tướng kêu gọi toàn thể cán bộ, chiến sĩ, các đơn vị trên mặt trận Điện Biên Phủ nhận rõ vinh dự được tham gia vào chiến dịch lịch sử này: \"… mong các đồng chí giữ vững và nâng cao quyết tâm diệt địch, quán triệt phương châm \"đánh chắc, tiến chắc\" của Trung ương, giữ vững và nâng cao tinh thần chiến đấu liên tục, dẻo dai, chiến đấu thật dũng cảm, tiêu diệt thật nhiều địch\"\n(Những tài liệu chỉ đạo các chiến dịch của Trung ương Đảng, Tổng Quân ủy và Bộ Tổng Tư lệnh (Từ Việt Bắc đến Điện Biên Phủ), Tập VI, Bộ Tổng Tham mưu xuất bản, 1963, tr.128-129)", "items": [{"t": "Tư liệu trên nói về diễn biến chiến dịch Điện Biên Phủ năm 1954.", "a": false}, {"t": "Là tinh thần chỉ đạo cho quân dân Việt Nam trước khi bước vào chiến dịch Điện Biên Phủ.", "a": true}, {"t": "Là lời kêu gọi toàn thể cán bộ, chiến sĩ, các đơn vị trên mặt trận Điện Biên Phủ nhận rõ vinh dự, trách nhiệm khi được tham gia vào chiến dịch Điện Biên Phủ.", "a": true}, {"t": "Tư liệu nói đến sự động viên, khích lệ, ngợi khen của Đại tướng Võ Nguyên Giáp về những cố gắng, những chiến công của cán bộ, chiến sĩ ngoài mặt trận, tạo nên sự đoàn kết, thống nhất, tạo ra sức mạnh tổng hợp để tiến lên tiêu diệt toàn bộ tập đoàn cứ điểm Điện Biên Phủ.", "a": true}]}, {"tag": "BÀI 7", "stem": "Cho bảng dữ kiện sau đây về chiến dịch Điện Biên Phủ năm 1954:\nĐợt 1 (13/3 – 17/3/1954): Quân ta tiến công cụm cứ điểm Him Lam và đồi Độc Lập, bức hàng cứ điểm Bản Kéo.\nĐợt 2 (30/3 – 26/4/1954): Quân ta tiến công các cứ điểm phía đông phân khu Trung tâm; tiến công và kiểm soát sân bay Mường Thanh, hạn chế việc tiếp viện của quân Pháp.\nĐợt 3 (1/5 – 7/5/1954): Quân ta đồng loạt tiến công phân khu Trung tâm và phân khu Nam. Đến 17 giờ 30 ngày 7/5, tướng Đờ Ca-xtơ-ri cùng toàn bộ Bộ Tham mưu của Pháp phải đầu hàng.\n(Nguồn: Lịch sử biên niên Đảng Cộng sản Việt Nam, tập 3, tr.938-943, NXB Chính trị quốc gia, 2008)", "items": [{"t": "Bảng dữ liệu trên đề cập đến cuộc phản công đầu tiên của ta trong cuộc kháng chiến chống Pháp.", "a": false}, {"t": "Bảng dữ liệu cho thấy quân và dân ta từng bước tiến công tiêu diệt, làm chủ các cứ điểm của quân Pháp.", "a": true}, {"t": "Chiến dịch Điện Biên Phủ đã đập tan hoàn toàn kế hoạch Nava, tác động mạnh đến cuộc đấu tranh trên bàn ngoại giao của ta ở Hội nghị Giơ-ne-vơ.", "a": true}, {"t": "Sau chiến thắng Điện Biên Phủ, miền Bắc được giải phóng, tiến lên xây dựng chủ nghĩa xã hội, tạo cơ sở để giải phóng hoàn toàn miền Nam.", "a": false}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (0,25 điểm / ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ 4 ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = [null,null,null,null];
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/4 ý';
+      answeredPts++;
+      scorePts += right/4;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / 4; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+/* Đáp án đúng trong đề gốc gần như luôn ở vị trí A -> trộn vị trí A–D ngay khi mở bài */
+applyShuffle('mcq', 'answers');
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

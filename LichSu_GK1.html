@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch sử — Ôn tập-GK1</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · GIỮA KÌ 1</div>
+  <h1>Lịch sử</h1>
+  <p class="sub">Chủ đề 1 · Thế giới trong và sau Chiến tranh lạnh — 126 câu trắc nghiệm &amp; 18 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (đáp án đã tự trộn khi mở bài)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "BÀI 1", "q": "Tổ chức quốc tế được xem như tiền thân của Liên hợp quốc là", "opts": ["Hội Quốc liên", "Đại hội đồng.", "khối Đồng minh.", "khối Hiệp ước."], "a": 0}, {"tag": "BÀI 1", "q": "Đầu năm 1945, đâu là vấn đề cấp bách đặt ra cho các nước Đồng minh chống phát xít?", "opts": ["Phân chia lại thuộc địa của các nước.", "Tổ chức lại thế giới sau chiến tranh.", "Thiết lập trật tự thế giới mới hai cực.", "Phục hồi và phát triển kinh tế thế giới."], "a": 1}, {"tag": "BÀI 1", "q": "Đâu là một trong những vai trò/mục tiêu của tổ chức Liên hợp quốc?", "opts": ["Cân bằng quyền lực các nước.", "Xoá bỏ chế độ thực dân kiểu cũ.", "Duy trì hòa bình, an ninh thế giới.", "Thực hiện quyền tự do hàng hải."], "a": 2}, {"tag": "BÀI 1", "q": "Ngày 1/1/1942, đại diện của 26 nước đã ký văn kiện nào sau đây?", "opts": ["Tuyên bố về Liên hợp quốc.", "Thành lập khối Liên minh.", "Xoá bỏ hệ thống thuộc địa.", "Chấm dứt Chiến tranh lạnh."], "a": 0}, {"tag": "BÀI 1", "q": "Năm 1945, bản Hiến chương Liên hợp quốc được thông qua tại", "opts": ["hội nghị Tam cường I-an-ta.", "hội nghị Xan Phran-xi-xcô.", "hội nghị Bàn Môn Điếm.", "hội nghị Véc xai - Oasington."], "a": 1}, {"tag": "BÀI 1", "q": "Mục tiêu và nguyên tắc hoạt động của Liên hợp quốc được quy định bởi văn kiện quan trọng nào?", "opts": ["Hiến chương.", "Hiến pháp.", "Tuyên ngôn.", "Hiệp định."], "a": 0}, {"tag": "BÀI 1", "q": "Cơ quan nào của Liên hợp quốc chịu trách nhiệm chính trong việc duy trì hoà bình và an ninh thế giới?", "opts": ["Đại hội đồng.", "Ban thư ký.", "Hội đồng bảo an.", "Tòa án quốc tế."], "a": 2}, {"tag": "BÀI 1", "q": "Một trong những cơ quan hành chính của Liên hợp quốc là", "opts": ["toà án quốc tế.", "tổng thư ký.", "ban thư ký.", "quỹ nhi đồng."], "a": 2}, {"tag": "BÀI 1", "q": "Đâu là một trong những nội dung của mục tiêu, hành động mang tính toàn cầu đến năm 2030 của Liên hợp quốc?", "opts": ["Chống nạn thất nghiệp.", "Quyền tự do chính trị.", "Chống bạo lực gia đình.", "Chất lượng giáo dục."], "a": 3}, {"tag": "BÀI 1", "q": "Hiện nay, một trong những cuộc xung đột trên thế giới mà Liên hợp quốc vẫn chưa giải quyết được là ở", "opts": ["En Xan-va-đo.", "Goa-tê-ma-la", "Trung Đông.", "Mô-dăm-bích."], "a": 2}, {"tag": "BÀI 1", "q": "Cơ quan nào của Liên hợp quốc là tập hợp đại diện của tất cả các nước thành viên?", "opts": ["Đại hội đồng.", "Ban thư ký.", "Hội đồng bảo an.", "Toà án quốc tế."], "a": 0}, {"tag": "BÀI 1", "q": "Một trong những quốc gia Ủy viên thường trực Hội đồng bảo an Liên hợp quốc là", "opts": ["Nhật.", "Đức", "Anh.", "Bi."], "a": 2}, {"tag": "BÀI 1", "q": "Quốc gia nào sau đây từng có công dân là Tổng thư ký Liên hợp quốc?", "opts": ["Hàn Quốc.", "Trung Quốc.", "Việt Nam.", "Nhật Bản."], "a": 0}, {"tag": "BÀI 1", "q": "Tổng thư ký là người đứng đầu cơ quan nào của Liên hợp quốc?", "opts": ["Ban thư ký.", "Đại hội đồng.", "Hội đồng Bảo an.", "Tòa án quốc tế."], "a": 0}, {"tag": "BÀI 1", "q": "Một trong những hạn chế lớn của tổ chức Liên hợp quốc là", "opts": ["có quá nhiều thành viên.", "bị các nước lớn chi phối.", "thiếu nhân sự chất lượng.", "không có trụ sở cố định."], "a": 1}, {"tag": "BÀI 1", "q": "Nội dung hạn chế trong nguyên tắc hoạt động của Liên hợp quốc là", "opts": ["giải quyết tranh chấp hoà bình.", "sự nhất trí của năm cường quốc.", "quyền bình đẳng giữa các dân tộc.", "không được đe dọa sử dụng vũ lực."], "a": 1}, {"tag": "BÀI 1", "q": "Việt Nam có thể vận dụng nguyên tắc hoạt động nào của Liên hợp quốc đế giải quyết vấn đề ở Biển Đông?", "opts": ["Giải quyết các tranh chấp bằng biện pháp hoà bình.", "Sự nhất trí của các nước thường trực Hội đồng bảo an.", "quyền binh đẳng giữa các thành viên Liên hợp quốc.", "không đe doạ dùng vũ lực tấn công các quốc gia khác."], "a": 0}, {"tag": "BÀI 1", "q": "Đầu là nguyên nhân chủ yếu làm cho số lượng thành viên của Liên hợp quốc tăng nhanh trong giai đoạn 1945 - 2000\"", "opts": ["Gia nhập Liên hợp quốc để nhận được viện trợ kinh tế.", "Tác động của trật tự thế giới 2 cực và Chiến tranh lạnh.", "Giai đoạn này có nhiều quốc gia đã giành được độc lập.", "Nhiều vấn đề quá sức giải quyết đơn độc của các nước."], "a": 2}, {"tag": "BÀI 1", "q": "Đầu là ý nghĩa của việc Việt Nam được bầu làm Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc trong các năm 2008 và 2019?", "opts": ["Nền kinh tế Việt Nam có sự phát triển vượt bậc,", "Tình hình an ninh - chính trị tương đối ổn định,", "Việt Nam đã xoá bỏ được tình trạng tham nhũng.", "Vị thế, uy tín được nâng cao trên trường quốc tế."], "a": 3}, {"tag": "BÀI 1", "q": "Nội dung nào là cơ sở để tổ chức Liên hợp quốc đề ra nguyên tắc “Giải quyết các tranh chấp quốc tế bằng biện pháp hòa bình” ?", "opts": ["Hòa bình là nguyện vọng, xu thế của các dân tộc trên thế giới.", "Hòa bình là điều kiện quyết định để duy trì chế độ chính trị.", "Mục đích của Liên hợp quốc là cân bằng lợi ích của các nước.", "Tranh chấp, xung đột xảy ra ở hầu hết các khu vực trên thế giới."], "a": 0}, {"tag": "BÀI 1", "q": "Nguyên tắc hoạt động “chung sống hòa bình và sự nhất trí giữa 5 cường quốc Liên Xô, Mỹ, Anh, Pháp, Trung Quốc\" được Liên hợp quốc đề ra nhằm mục đích chính là", "opts": ["đảm bảo quyền lợi của hai cường quốc Mỹ và Liên Xô.", "cân bằng quyền lực chính trị giữa hai cực Liên Xô, Mỹ.", "thực hiện thỏa thuận trong hội nghị I-an-ta của Mỹ và Anh.", "ngăn chặn việc các cường quốc thao túng Liên hợp quốc."], "a": 3}, {"tag": "BÀI 1", "q": "Nhận định nào về vị trí, vai trò của Liên Hợp quốc trên trường quốc tế là không đúng?", "opts": ["Là diễn đàn quốc tế lớn nhất, vừa hợp tác vừa đấu tranh.", "Thúc đẩy mối quan hệ hợp tác hữu nghị giữa các dân tộc.", "Là tổ chức liên kết chính trị - kinh tế lớn nhất hành tinh.", "Giúp đỡ các quốc gia dân tộc về y tế, văn hóa, giáo dục."], "a": 2}, {"tag": "BÀI 1", "q": "Mối quan hệ hợp tác của Liên hợp quốc với Việt Nam hiện nay là", "opts": ["hợp tác theo hướng ngày càng sâu rộng và hiệu quả.", "giúp đỡ giải quyết hậu quả nặng nề của chiến tranh.", "viện trợ không hoàn lại để phát triển kinh tế, văn hóa.", "thúc đẩy cải cách thực hiện các quyền tự do dân chủ."], "a": 0}, {"tag": "BÀI 1", "q": "Một trong những điểm giống về mục tiêu của Liên hợp quốc so với các tổ chức quốc tế và khu vực khác là", "opts": ["tập hợp thành viên vào liên minh quân sự.", "đem lại lợi ích cho các nước thành viên.", "thực hiện quyền tự do dân chủ, dân quyền.", "trao đổi về vốn, khoa học và kinh nghiệm."], "a": 1}, {"tag": "BÀI 1", "q": "Một trong những điểm giống về mục đích thành lập của Liên hợp quốc và Hội quốc liên là đều muốn", "opts": ["duy trì hoà bình và an ninh thế giới.", "ngăn chặn âm mưu bá chủ của Mỹ.", "thực hiện các quyền tự do dân chủ.", "trao đổi công nghệ và kinh nghiệm."], "a": 0}, {"tag": "BÀI 1", "q": "Một trong những điểm giống nhau về nguyên tắc hoạt động giữa Liên hợp quốc và tổ chức ASEAN là", "opts": ["tôn trọng độc lập chủ quyền của nhau.", "không đe doạ sử dụng vũ lực với nhau.", "tôn trọng nhất trí giữa các cường quốc.", "thành viên thực hiện quyền phủ quyết."], "a": 0}, {"tag": "BÀI 1", "q": "Hội nghị I-an-ta (2-1945) đã thông qua quyết định nào?", "opts": ["Phân chia nước Đức thành bốn khu vực chiếm đóng của Đồng minh.", "Phân công quân đội Đồng minh giải giáp quân Nhật ở Đông Dương.", "Thành lập tổ chức Hội quốc liên để duy trì hòa bình, an ninh thế giới.", "Phân chia phạm vi ảnh hưởng ở châu Âu, Á giữa các nước Đồng minh."], "a": 3}, {"tag": "BÀI 1", "q": "Quyết định nro của hội nghị I-an-ta (2-1945) đã tạo điều kiện cho thực dân Pháp trở lại xâm lược Đông Dương?", "opts": ["Liên Xô không được đưa quân đội vào Đông Dương.", "Anh, Mỹ mở đường cho Pháp chiếm lại Đông Dương.", "Đông Nam Á thuộc phạm vi ảnh hưởng của phương Tây.", "Quân đội Trung Hoa Dân quốc giải giáp phát xít Nhật."], "a": 2}, {"tag": "BÀI 1", "q": "Nhận xét nào là đúng về việc thỏa thuận đóng quân và phân chia phạm vi ảnh hưởng giữa ba cường quốc trong Hội nghị I-an-ta (2-1945)?", "opts": ["Thực hiện việc tiêu diệt tận gốc chủ nghĩa thực dân.", "Thực chất là phân chia quyền lợi giữa Mỹ và Liên Xô.", "Nhanh chóng triệt tiêu sức mạnh của các nước tư bản.", "Tạo điều kiện để tái vũ trang cho Đức chống Liên Xô."], "a": 1}, {"tag": "BÀI 2", "q": "Sự kiện nào được xem là khởi đầu cho chính sách chống Liên Xô của Mỹ, gây nên cuộc Chiến tranh lạnh?", "opts": ["Thông điệp Tổng thống Tơ-ru-man (3/1947).", "Sự ra đời của kế hoạch Mác-san (6/1947).", "Hội đồng tương trợ kinh tế ra đời (1/1949).", "Thành lập Tổ chức quân sự NATO (4/1949)."], "a": 0}, {"tag": "BÀI 2", "q": "Hội nghị I-an-ta (2/1945) được tiến hành trong giai đoạn nào của Chiến tranh thế giới thứ hai?", "opts": ["Vừa mới kết thúc.", "Bùng nổ và lan rộng.", "Giai đoạn sắp kết thúc.", "Đang diễn ra ác liệt."], "a": 2}, {"tag": "BÀI 2", "q": "Quyết định nào sau đây không phải là của Hội nghị I-an-ta (2/1945)?", "opts": ["Thành lập tổ chức quốc tế là Liên hợp quốc.", "Thống nhất tiêu diệt tận gốc chủ nghĩa phát xít.", "Hình thành trật tự thế giới mới sau chiến tranh.", "Phân chia phạm vi ảnh hưởng của Liên Xô, Mỹ."], "a": 2}, {"tag": "BÀI 2", "q": "Mục tiêu chung được các cường quốc thỏa thuận trong hội nghị I-an-ta (2/1945) là", "opts": ["chấm dứt tình trạng nội chiến ở Trung Quốc, Áo và Phần Lan.", "thủ tiêu chủ nghĩa thực dân và chủ nghĩa phân biệt chủng tộc.", "xây dựng nước Đức trở thành quốc gia thống nhất và dân chủ.", "tiêu diệt tận gốc phát xít Đức và chủ nghĩa quân phiệt Nhật Bản."], "a": 3}, {"tag": "BÀI 2", "q": "Để tiêu diệt chủ nghĩa quân phiệt Nhật Bản và nhanh chóng kết thúc chiến tranh, hội nghị I-an-ta đã quyết định", "opts": ["Anh, Pháp, Mỹ sẽ tham gia chiến tranh chống Nhật ở châu Âu.", "Anh và Liên Xô tiêu diệt lực lượng quân Nhật tại Trung Quốc.", "Liên Xô sẽ đánh Nhật ở Châu Á sau khi đánh bại phát xít Đức.", "Liên Xô không đưa quân đội tham gia chống Nhật tại Châu Á."], "a": 2}, {"tag": "BÀI 2", "q": "Một trong những khu vực được hội nghị I-an-ta (1945) quy định thuộc phạm vi ảnh hưởng của Liên Xô là", "opts": ["Tây Âu.", "Đông Âu.", "Nhật Bản.", "Triều Tiên."], "a": 1}, {"tag": "BÀI 2", "q": "Một trong những khu vực được hội nghị I-an-ta (1945) quy định thuộc phạm vi ảnh hưởng của Mỹ là", "opts": ["Tây Âu.", "Đông Âu.", "Mông Cổ,", "Trung Đông."], "a": 0}, {"tag": "BÀI 2", "q": "Đâu là ranh giới phân chia phạm vi chiếm đóng Triều Tiên của Mỹ và Liên Xô được Hội nghị I-an-ta (2/1945) quy định?", "opts": ["Vĩ tuyến 38.", "Sông Áp Lục.", "Vĩ tuyến 17.", "Cảng Icheon."], "a": 0}, {"tag": "BÀI 2", "q": "Trật tự thế giới mới được hình thành sau chiến tranh thế giới thứ hai (1945) là", "opts": ["đơn cực.", "I-an-ta.", "Vec-xai.", "đa cực."], "a": 1}, {"tag": "BÀI 2", "q": "Quốc gia đứng đầu khối tư bản chủ nghĩa sau Chiến tranh thế giới thứ hai (1945) là", "opts": ["Anh.", "Pháp.", "Mỹ.", "Đức."], "a": 2}, {"tag": "BÀI 2", "q": "Quốc gia đứng đầu khối xã hội chủ nghĩa sau chiến tranh thế giới hai (1945) là", "opts": ["Trung Quốc.", "Việt Nam.", "Triều Tiên.", "Liên Xô."], "a": 3}, {"tag": "BÀI 2", "q": "Những quốc gia nào sau đây tham dự hội nghị I-an-ta (2/1945)?", "opts": ["Liên Xô, Mỹ, Pháp.", "Liên Xô, Mỹ, Anh.", "Trung Quốc, Mỹ, Anh.", "Liên Xô, Anh, Pháp."], "a": 1}, {"tag": "BÀI 2", "q": "Liên Xô và Mỹ đẩy mạnh đối thoại hợp tác từ:", "opts": ["nửa sau những năm 80.", "nửa sau những năm 90.", "nửa đầu những năm 90.", "nửa đầu những năm 80."], "a": 0}, {"tag": "BÀI 2", "q": "Năm 1989, tại đảo Man-ta, Mỹ và Liên Xô đã có hành động nào sau đây?", "opts": ["Tuyên bố chung về vũ khí chiến lược.", "Ký nhiều hiệp định thương mại tự do.", "Tuyên bố chấm dứt Chiến tranh lạnh.", "Cam kết hòa bình giữa Mỹ và Liên Xô."], "a": 2}, {"tag": "BÀI 2", "q": "Sự kiện nào sau đây đánh dấu trật tự hai cực I-an-ta chấm dứt?", "opts": ["Liên Xô chính thức tan rã (12/1991).", "Chiến tranh lạnh kết thúc (1989).", "Bức tường Béc-lin sụp đổ (1989).", "Khủng hoảng năng lượng (1973)."], "a": 0}, {"tag": "BÀI 2", "q": "Sự kiện nào sau đây có ý nghĩa mở ra bước đột phá đầu tiên đối với trật tự thế giới hai cực I-an-ta?", "opts": ["Thắng lợi của cách mạng Trung Quốc (1949).", "Cách mạng tháng Tám ở Việt Nam (8/1945).", "Chế độ độc tài thân Mỹ thất bại ở Cuba (1959).", "Anh, Pháp rút quân khỏi kênh đào Xuy-ê (1956)."], "a": 0}, {"tag": "BÀI 2", "q": "Nội dung tranh cãi gay gắt quyết liệt nhất trong hội nghị I-an-ta (2/1945) là", "opts": ["quốc gia nào sẽ tham chống Nhật ở châu Á.", "phân chia phạm vi ảnh hưởng sau chiến tranh.", "ranh giới phân chia để chiếm đóng Triều Tiên.", "số phận của các nước phát xít sau chiến tranh."], "a": 1}, {"tag": "BÀI 2", "q": "Xu thế hoà hoãn Đông-Tây xuất hiện có tác động như thế nào đến trật tự hai cực I-an-ta?", "opts": ["Đã xuất hiện xu thế đa cực.", "Các mâu thuẫn càng sâu sắc.", "Làm suy yếu trật tự hai cực.", "Đã củng cố trật tự hai cực."], "a": 2}, {"tag": "BÀI 2", "q": "Một trong những biểu hiện của xu thế hoà hoãn Đông - Tây là", "opts": ["các cuộc gặp gỡ cấp cao Xô - Mỹ.", "khủng hoảng năng lượng, dầu mỏ.", "Cách mạng Trung Quốc thắng lợi.", "sự vươn lên mạnh mẽ của Nhật Bản."], "a": 0}, {"tag": "BÀI 2", "q": "Một trong những mục đích của Mỹ khi triển khai thực hiện kế hoạch Mác-san (6/1947) đối với các nước Tây Âu là", "opts": ["phát xít hóa cho nước Đức.", "tiêu diệt Đảng Cộng sản Ý.", "hỗ trợ khôi phục kinh tế.", "chiếm thuộc địa của Tây u."], "a": 2}, {"tag": "BÀI 2", "q": "Một trong những mục đích của Mỹ khi thành lập khối quân sự Bắc Đại Tây Dương (NATO) năm 1949 là", "opts": ["chống lại Liên Xô và các nước Đông Âu.", "muốn bán vũ khí cho các nước đồng minh.", "chuẩn bị phát động chiến tranh chống Đức.", "tấn công tyêu diệt các nước tư bản chủ nghĩa."], "a": 0}, {"tag": "BÀI 2", "q": "Sự kiện đánh dấu Chiến tranh lạnh bao trùm thế giới là", "opts": ["thắng lợi của cách mạng Cuba (1959).", "Liên Xô đã thành lập khối SEV (1949).", "thông điệp của Tổng thống Mỹ (1947).", "sự ra đời của NATO và Vác-sa-va (1955)."], "a": 3}, {"tag": "BÀI 2", "q": "Vì sao từ sau Chiến tranh thế giới thứ hai (1945), Mỹ và Liên Xô đối đầu gay gắt?", "opts": ["Khác nhau về mục tiêu và đường lối chiến lược.", "Do những mâu thuẫn trong hội nghị I-an-ta (1945).", "Mâu thuẫn gay gắt về vấn đề thị trường, thuộc địa.", "Sự cạnh tranh gay gắt về ngành công nghiệp vũ trụ."], "a": 0}, {"tag": "BÀI 2", "q": "Năm 1947, Mỹ phát động Chiến tranh lạnh nhằm mục đích là", "opts": ["cướp đoạt thuộc địa.", "chống lại Liên Xô.", "cướp đoạt tài nguyên.", "thống trị châu u."], "a": 1}, {"tag": "BÀI 2", "q": "Một trong những mục đích của Tổng thống Ních-xơn khi tiến hành chuyến thăm chính thức đến Trung Quốc, Liên Xô năm 1972 là", "opts": ["hạn chế sự giúp đỡ của Trung Quốc và Liên Xô cho Việt Nam.", "nhằm bình thường hóa quan hệ với các nước xã hội chủ nghĩa.", "tiến hành hợp tác trên diện rộng với Liên Xô và Trung Quốc.", "ký các hiệp ước đối tác chiến lược về kinh tế và quốc phòng."], "a": 0}, {"tag": "BÀI 2", "q": "Cuộc chiến tranh cục bộ nào sau đây thể hiện rõ nét nhất mâu thuẫn hai cực, hai phe trong Chiến tranh lạnh (1945-1991)?", "opts": ["Chiến tranh Triều Tiên (1950-1953).", "Chiến tranh sáu ngày (1967).", "Chiến tranh Việt Nam (1945-1975).", "Chiến tranh Trung - Ấn (1962)"], "a": 2}, {"tag": "BÀI 2", "q": "Mục đích chủ yếu của Mỹ khi triển khai chiến lược toàn cầu từ sau Chiến tranh thế giới thứ hai đến kết thúc Chiến tranh lạnh là", "opts": ["bá chủ, lãnh đạo thế giới.", "tiêu diệt các nước Tây Âu.", "khống chế Đức, Ý, Nhật.", "bảo vệ các nước đồng minh."], "a": 0}, {"tag": "BÀI 2", "q": "Trong Chiến tranh lạnh (1947-1989), vì sao Mỹ và Liên Xô tránh xung đột trực tiếp về quân sự?", "opts": ["Cả Mỹ và Liên Xô đều không đủ lực lượng chiến đấu.", "Ngăn ngừa nguy cơ nổ ra cuộc chiến tranh thế giới mới.", "Liên Xô đã khủng hoảng kinh tế, chính trị trầm trọng.", "Sự phản đối chiến tranh của nhân dân Mỹ và Liên Xô."], "a": 1}, {"tag": "BÀI 2", "q": "Đâu là một trong những nguyên nhân Mỹ và Liên Xô quyết định chấm dứt cuộc Chiến tranh lạnh (1947-1989)?", "opts": ["Sự vươn lên mạnh mẽ của Nhật Bản, Tây Âu.", "Các nước Cộng hoà trong liên bang đòi ly khai.", "Nước Mỹ khủng hoảng kinh tế, chính trị sâu sắc.", "Nhân dân hai nước đều phản đối Chiến tranh lạnh."], "a": 0}, {"tag": "BÀI 2", "q": "Đâu là biện pháp chủ yếu mà Mỹ và Liên Xô sử dụng để kết thúc các cuộc chiến tranh cục bộ trong Chiến tranh lạnh (1947-1989)?", "opts": ["Kinh tế.", "Chính trị.", "Ngoại giao.", "Quân sự."], "a": 2}, {"tag": "BÀI 2", "q": "Nội dung nào không phản ánh đúng bản chất của Chiến tranh lạnh?", "opts": ["Do Mỹ phát động nhằm chống Liên Xô và các nước xã hội chủ nghĩa.", "Đối đầu cùng thẳng giữa hai phe tư bản chủ nghĩa và xã hội chủ nghĩa.", "Là cuộc đổi đầu trực tiếp trên lĩnh vực quân sự giữa hai nước Xô - Mỹ.", "Thế giới đã bị chia thành hai phe tư bản chủ nghĩa và xã hội chủ nghĩa."], "a": 2}, {"tag": "BÀI 2", "q": "Nguyên nhân chủ yếu dẫn tới cục diện hai cực, hai phe sau Chiến tranh thế giới thứ hai là gì?", "opts": ["Do sự đối lập về mục tiêu và chiến lược giữa hai cường quốc Liên Xô và Mỹ.", "Mâu thuẫn về vấn đề thị trường và thuộc địa của các nước tư bản chủ nghĩa.", "Trật tự thế giới có quá nhiều mâu thuẫn của các nước bại trận và thắng trận.", "Ý muốn tiêu diệt Liên Xô của giới tư bản ở Mỹ để độc chiếm nguồn dầu mỏ."], "a": 0}, {"tag": "BÀI 2", "q": "Sự ra đời của khối NATO (1949) và Tổ chức Hiệp ước Vác-sa-va (1955) dẫn đến hệ quả gì trong quan hệ quốc tế.", "opts": ["Đã đánh dấu sự phát triển vượt bậc của hai nước.", "Chấm dứt mối quan hệ đồng minh giữa Xô - Mỹ.", "Hàng loạt các tổ chức quân sự trên thế giới ra đời.", "Đánh dấu sự xác lập của cục diện hai cực, hai phe."], "a": 3}, {"tag": "BÀI 3", "q": "Xu thế chủ đạo trong quan hệ giữa các cường quốc sau Chiến tranh lạnh là", "opts": ["đối thoại, thỏa hiệp, tránh xung đột trực tiếp.", "tôn trọng vai trò, nhiệm vụ của Liên hợp quốc.", "hợp tác, không cạnh tranh, không mâu thuẫn.", "hòa bình, không xung đột, tiến hành hợp tác."], "a": 0}, {"tag": "BÀI 3", "q": "Nội dung căn bản trong quan hệ quốc tế hiện nay là về lĩnh vực", "opts": ["an ninh.", "kinh tế.", "văn hóa.", "chính trị."], "a": 1}, {"tag": "BÀI 3", "q": "“Lấy phát triển kinh tế làm trọng điểm” được xem là nội dung chiến lược chủ yếu của các nước trong thời kỳ", "opts": ["chiến tranh thế giới thứ hai kết thúc.", "sau khi cuộc Chiến tranh lạnh kết thúc.", "chủ nghĩa xã hội thành hệ thống thế giới.", "ngay sau khi Chiến tranh lạnh bắt đầu."], "a": 1}, {"tag": "BÀI 3", "q": "Xu thế Toàn cầu hóa là hệ quả của", "opts": ["cuộc cách mạng khoa học công nghệ.", "chiến tranh lạnh, trật tự hai cực I-an-ta.", "cách mạng công nghiệp thế kỷ XVII.", "cuộc khủng hoảng năng lượng (1973)."], "a": 0}, {"tag": "BÀI 3", "q": "Một trong những biểu hiện của xu thế Toàn cầu hóa là", "opts": ["sự gia tăng của thương mại thế giới.", "mâu thuẫn giữa hai siêu cường Xô, Mỹ.", "xu thế hoà hoãn Đông, Tây thế kỷ XX.", "thế giới đã chia thành hai cực, hai phe."], "a": 0}, {"tag": "BÀI 3", "q": "Quốc gia nào sau đây nằm trong nhóm G20?", "opts": ["Thái Lan.", "Việt Nam.", "Nam Phi.", "Ai Cập."], "a": 2}, {"tag": "BÀI 3", "q": "Quốc gia nào sau đây nằm trong nhóm G7?", "opts": ["Thái Lan.", "Việt Nam.", "Nhật Bản.", "Ai Cập."], "a": 2}, {"tag": "BÀI 3", "q": "Sau khi Chiến tranh lạnh kết thúc (1989) một trong những khu vực trên thế giới vẫn diễn ra xung đột vũ trang là", "opts": ["Trung Đông.", "Đông Bắc Á.", "Địa Trung Hải.", "Châu Nam Cực."], "a": 0}, {"tag": "BÀI 3", "q": "Một trong những biểu tượng cho sự kết thúc Chiến tranh lạnh là", "opts": ["Liên Xô chính thức sup đổ (1991).", "bức tường Béc-lin sup đổ (11/1989).", "chiến tranh Việt Nam kết thúc (1975).", "vấn đề Nam Xu-đăng được giải quyết."], "a": 1}, {"tag": "BÀI 3", "q": "“Chiếm 2/3 dân số, 90% GDP, 80% thương mại toàn cầu”. Những số liệu này đang nói đến các quốc gia", "opts": ["G20.", "NICS.", "EU.", "ASEAN."], "a": 0}, {"tag": "BÀI 3", "q": "Nội dung nào sau đây là nhân tố chủ yếu để tạo nên sức mạnh tổng hợp của mỗi quốc gia hiện nay?", "opts": ["Đa dân tộc, ngôn ngữ.", "Dân số trẻ và đông đảo.", "Nền tài chính vững chắc", "Nền văn hóa truyền thống."], "a": 2}, {"tag": "BÀI 3", "q": "Sự phát triển và tác động to lớn của các công ty xuyên quốc gia (từ đầu những năm 80 của thế kỷ XX) là biểu hiện của", "opts": ["xu thế khu vực hóa.", "cách mạng khoa học.", "trật thế giới “đa cực”.", "xu thế Toàn cầu hóa."], "a": 3}, {"tag": "BÀI 3", "q": "Nội dung nào sau đây không phải là biểu hiện của xu thế Toàn cầu hóa?", "opts": ["Phát triển nhanh chóng của quan hệ thương mại quốc tế.", "Phát triển và tác động to lớn của các công ty xuyên quốc gia.", "Hình thành ba trung tâm kinh tế - tài chính lớn của thế giới.", "Sáp nhập và hợp nhất các công ty thành những tập đoàn lớn."], "a": 2}, {"tag": "BÀI 3", "q": "Tổ chức nào sau đây là tổ chức liên kết kinh tế thương mại lớn nhất thế giới?", "opts": ["WTO", "APEC", "ASEM", "NAFTA."], "a": 0}, {"tag": "BÀI 3", "q": "Tổ chức liên kết kinh tế, thương mại, tài chính lớn nhất hiện nay là", "opts": ["Diễn đàn hợp tác Á - Âu.", "Hiệp ước thương mại tự do.", "Liên minh Châu Âu (EU)", "Các nước xuất khẩu dầu mỏ."], "a": 2}, {"tag": "BÀI 3", "q": "Từ sau Chiến tranh lạnh, hầu hết các quốc gia điều chỉnh chiến lược phát triển lấy kinh tế làm trọng điểm vì", "opts": ["hòa bình và an ninh thế giới được bảo vệ ở mức cao nhất.", "kinh tế trở thành nội dung căn bản trong quan hệ quốc tế.", "giữa các cường quốc đã chấm dứt việc chạy đua vũ trang.", "sức mạnh quốc gia không dựa trên lực lượng quốc phòng."], "a": 1}, {"tag": "BÀI 3", "q": "Biểu hiện nào của xu thế Toàn cầu hóa làm cho nền kinh tế của các nước trên thế giới có quan hệ chặt chẽ và phụ thuộc lẫn nhau?", "opts": ["Sự phát triển và những tác động của các công ty xuyên quốc gia.", "Sự sát nhập và hợp nhất các công ty thành những tập đoàn lớn.", "Các tổ chức liên kết kinh tế, tài chính quốc tế và khu vực ra đời.", "Sự phát triển nhanh chóng của mối quan hệ thương mại quốc tế."], "a": 3}, {"tag": "BÀI 3", "q": "Khẳng định Toàn cầu hóa là một xu thế khách quan, một thực tế không thể đảo ngược, vì", "opts": ["đó là hệ quả tất yếu của xu thế hòa hoãn Đông - Tây.", "nó phản ánh quy luật cạnh tranh của thị trường quốc tế.", "là kết quả của việc thống nhất thị trường giữa các nước.", "hệ quả tất yếu của cuộc cách mạng khoa học-công nghệ."], "a": 3}, {"tag": "BÀI 3", "q": "Các tổ chức liên kết kinh tế, thương mại, tài chính quốc tế và khu vực có vai trò", "opts": ["là cầu nối giữa các quốc gia, đã thúc đẩy kinh tế phát triển.", "giải quyết các vấn đề kinh tế chung của thế giới và khu vực.", "hỗ trợ, giúp đỡ kinh tế, tài chính để các nước nghèo phát triển.", "thúc đẩy nền kinh tế khu vực và thế giới phát triển vững chắc."], "a": 1}, {"tag": "BÀI 3", "q": "Một trong những mặt tiêu cực của xu thế Toàn cầu hóa là", "opts": ["tạo ra nguy cơ đánh mất bản sắc dân tộc.", "hạn chế sự chuyển biến về cơ cấu kinh tế.", "kìm hãm sự phát triển của lực lượng sản xuất.", "hạn chế sự tăng trưởng nhanh về mặt kinh tế."], "a": 0}, {"tag": "BÀI 3", "q": "Nguyên nhân của những cuộc nội chiến, xung đột quân sự đẫm máu kéo dài ở nhiều khu vực trên thế giới hiện nay là", "opts": ["do mâu thuẫn về sắc tộc, tôn giáo và tranh chấp lãnh thổ.", "cạnh tranh kinh tế, giành giật thị trường giữa các quốc gia.", "sự xuất hiện, trỗi dậy của chủ nghĩa ly khai và khủng bố.", "tham vọng bá chủ thế giới của Mỹ từ sau Chiến tranh lạnh."], "a": 0}, {"tag": "BÀI 3", "q": "Sự kiện mở đầu thời kỳ biến động, phức tạp đối với tình hình chính trị thế giới và các mối quan hệ quốc tế sau Chiến tranh lạnh là", "opts": ["Mỹ tấn công Irắc.", "chạy đua hạt nhân.", "khủng bố ngày 11/9.", "xung đột Trung Đông."], "a": 2}, {"tag": "BÀI 3", "q": "Nhận xét nào sau đây về cuộc tấn công khủng bố bất ngờ vào nước Mỹ (11-9- 2001) là đúng?", "opts": ["Gây tổn thất lớn về người và vật chất, làm cho cả thế giới kinh hoàng.", "Làm thay đổi chính sách đối ngoại của tất cả các quốc gia trên thế giới.", "Mỹ triển khai chiến lược toàn cầu, xây dựng căn cứ quân sự để ứng phó.", "Mỹ liên kết với Nga, Trung Quốc tấn công sào huyệt của bọn khủng bố."], "a": 0}, {"tag": "BÀI 3", "q": "Từ thập niên 90 của thế kỷ XX, các cuộc xung đột quân sự, ly khai, xung đột sắc tộc, tôn giáo là minh chứng cho", "opts": ["di chứng của Chiến tranh lạnh và sự đối đầu Mỹ - Trung.", "dấu hiệu của mâu thuẫn mới trong trật tự thế giới đa cực.", "những biểu hiện về sự trỗi dậy của chủ nghĩa khủng bố.", "những bất ổn, khó lường trong các mối quan hệ quốc tế."], "a": 3}, {"tag": "BÀI 3", "q": "Nội dung nào sau đây không phản ánh xu thế phát triển của thế giới sau Chiến tranh lạnh?", "opts": ["Một trật tự thế giới mới đang hình thành theo hướng đa cực.", "Các nước điều chỉnh chiến lược tập trung phát triển kinh tế.", "Các cuộc xung đột quân sự vẫn còn diễn ra ở một số khu vực.", "Mỹ đang thực hiện âm mưu thiết lập lại trật tự thế giới đa cực."], "a": 3}, {"tag": "BÀI 3", "q": "Vì sao đến nay Mỹ vẫn không thể thực hiện ý đồ thiết lập trật tự thế giới “đơn cực”?", "opts": ["Do sự vươn lên của các cường quốc như Đức, Nhật Bản, Nga...", "Nước Mỹ đã suy yếu một cách nghiêm trọng từ đầu thế kỷ XX.", "Sự trỗi dậy của chủ nghĩa khủng bố đã ngăn cản mưu đồ của Mỹ.", "Do có sự phát triển của phong trào đấu tranh giải phóng dân tộc."], "a": 0}, {"tag": "BÀI 3", "q": "Trong xu thế phát triển chung của thế giới hiện nay, thời cơ Việt Nam có thể tận dụng để xây dựng và phát triển đất nước là gì?", "opts": ["Không bị áp dụng luật chống bán phá giá.", "Sự ổn định tình hình chính trị trong nước.", "Mua được các bằng phát minh với giá rẻ.", "Thu hút vốn, tiếp thu thành tựu khoa học."], "a": 3}, {"tag": "BÀI 3", "q": "Trước xu thế hội nhập hiện nay, thách thức lớn nhất đối với Việt Nam là", "opts": ["đánh mất bản sắc văn hóa dân tộc.", "văn hóa phương Tây đã du nhập.", "thu hút được nhiều vốn đầu tư hơn.", "đã phát sinh nhiều bệnh dịch mới."], "a": 0}, {"tag": "BÀI 3", "q": "Từ thắng lợi của các hoạt động đối ngoại thời Chiến tranh lạnh, bài học quan trọng nhất mà Việt Nam rút ra cho chính sách đối ngoại hiện nay là", "opts": ["thực hiện đường lối đối ngoại độc lập, tự chủ.", "mở cửa thu hút đầu tư, khoa học - kỹ thuật, vốn.", "không liên minh liên kết với các nước châu Âu.", "tham gia nhiều tổ chức quốc tế, khu vực."], "a": 0}, {"tag": "BÀI 3", "q": "Trước nguy cơ ô nhiễm môi trường do ảnh hưởng của cách mạng khoa học - công nghệ hiện nay, biện pháp giải quyết có hiệu quả nhất cho các nước là", "opts": ["cắt giảm khí thải tạo hiệu ứng nhà kính.", "giảm sản xuất ngành công nghiệp nặng.", "giảm sản xuất công - nông nghiệp sạch.", "sử dụng toàn bộ năng lượng sạch, tái tạo."], "a": 0}, {"tag": "BÀI 3", "q": "Nhận định nào sau đây là đúng về những chính sách mà Việt Nam có thể áp dụng để hội nhập kinh tế thành công với thế giới?", "opts": ["Xây dựng kinh tế tự chủ, phát huy lợi thế đất nước.", "Liên kết hợp tác chặt chẽ với các nước Đông Nam Á.", "Tìm kiếm những nguồn vốn viện trợ không hoàn lại.", "Gia nhập vào tất cả các tổ chức thương mại thế giới."], "a": 0}, {"tag": "BÀI 4", "q": "Hiệp hội các quốc gia Đông Nam Á (ASEAN) ra đời trong hoàn cảnh nào sau đây?", "opts": ["Thế giới và khu vực đang có những chuyển biến quan trọng.", "Tất cả các nước khu vực Đông Nam Á đều giành được độc lập.", "Chiến tranh lạnh kết thúc, các dân tộc đang hòa hợp, hòa giải.", "Xu thế hòa hoãn Đông - Tây trở thành chủ đạo trên thế giới."], "a": 0}, {"tag": "BÀI 4", "q": "Một trong những xu thế xuất hiện từ sau Chiến tranh thế giới thứ hai (1945) là", "opts": ["Chống khủng bố.", "Liên kết khu vực.", "Thực dân hóa.", "Toàn cầu hóa."], "a": 1}, {"tag": "BÀI 4", "q": "Ngày 8 - 8 - 1967, tại Băng - Cốc (Thái Lan) đã diễn ra sự kiện nào?", "opts": ["Tuyên bố thành lập tổ chức ASEAN.", "Vấn đề Cam-pu-chia được giải quyết.", "Lễ kết nạp Việt Nam làm thành viên.", "Hiệp ước Ba-li đã được thông qua."], "a": 0}, {"tag": "BÀI 4", "q": "Một trong những mục đích thành lập của tổ chức ASEAN là", "opts": ["đưa Đông Nam Á trở thành số 1 thế giới.", "xây dựng khối tư bản chủ nghĩa phát triển.", "thúc đẩy hoà bình - ổn định của khu vực.", "thúc đẩy sự hợp tác toàn diện, thống nhất."], "a": 2}, {"tag": "BÀI 4", "q": "Văn kiện nào đã nêu rõ mục đích thành lập của tổ chức ASEAN?", "opts": ["Tuyên bố ASEAN.", "Hiệp định Giơ-ne-vơ.", "Hiệp định Pa-ris.", "Tuyên bố Lahay."], "a": 0}, {"tag": "BÀI 4", "q": "Quốc gia nào là thành viên thứ 10 của ASEAN?", "opts": ["Việt Nam.", "Thái Lan.", "Mi-an-ma.", "Cam-pu-chia."], "a": 3}, {"tag": "BÀI 4", "q": "Trong quá trình phát triển của ASEAN, giai đoạn từ 1967 - 1976 có đặc điểm là gì?", "opts": ["Phát triển rất thần kỳ.", "Xây dựng nền móng.", "Tránh đối đầu quân sự.", "Nền kinh tế xuất khẩu."], "a": 1}, {"tag": "BÀI 4", "q": "Từ khi thành lập đến năm 1976, ASEAN là tổ chức", "opts": ["hùng mạnh.", "phát triển.", "chặt chẽ.", "non yếu."], "a": 3}, {"tag": "BÀI 4", "q": "Sự kiện nào sau đây đã đưa ASEAN từ tổ chức non yếu trở nên hoàn thiện, vị thế được nâng cao trên thế giới?", "opts": ["Hiệp ước Ba-li được ký kết.", "Thông qua tuyên bố ASEAN.", "Thông cáo Thượng Hải.", "Hiệp định Giơ-ne-vơ."], "a": 0}, {"tag": "BÀI 4", "q": "Mối quan hệ giữa Việt Nam và ASEAN từ năm 1979 đến 1989 là", "opts": ["đồng minh.", "hợp tác.", "căng thẳng.", "hòa bình."], "a": 2}, {"tag": "BÀI 4", "q": "Trong Chiến tranh thế giới thứ hai (1939 - 1945), Đông Nam Á là thuộc địa của", "opts": ["Nhật.", "Anh.", "Pháp.", "Mỹ."], "a": 0}, {"tag": "BÀI 4", "q": "Một trong những quốc gia tham gia sáng lập tổ chức ASEAN (1967) là", "opts": ["Cam-pu-chia.", "Việt Nam.", "Thái Lan.", "Bru-nây."], "a": 2}, {"tag": "BÀI 4", "q": "Ba nước ở Đông Nam Á tuyên bố độc lập vào năm 1945 là", "opts": ["In-đô-nê-xi-a, Việt Nam, Ma-lai-xi-a.", "In-đô-nê-xi-a, Việt Nam, Lào.", "Việt Nam, Lào, Cam-pu-chia.", "Xin-ga-po, In-đô-nê-xi-a, Việt Nam."], "a": 1}, {"tag": "BÀI 4", "q": "Một trong những mục tiêu của tổ chức ASEAN khi thành lập là", "opts": ["phát triển kinh tế và văn hóa thông qua những nỗ lực hợp tác chung.", "tăng cường quan hệ hợp tác mọi mặt nhằm phát triển kinh tế - xã hội.", "để củng cố quan hệ chính trị, giúp đỡ Đông Dương giành lại độc lập.", "để giải quyết vấn đề xung đột Cam-pu-chia và tranh chấp ở Biển Đông."], "a": 0}, {"tag": "BÀI 4", "q": "Tổ chức hợp tác nào mang tính khu vực trên thế giới đã cổ vũ các nước Đông Nam Á tìm cách liên kết lại với nhau ?", "opts": ["Diễn đàn hợp tác kinh tế Á - Âu.", "Diễn đàn kinh tế Thái Bình Dương.", "Cộng đồng các quốc gia độc lập.", "Cộng đồng kinh tế Châu u."], "a": 3}, {"tag": "BÀI 4", "q": "Một trong những nguyên nhân thúc đẩy sự ra đời của tổ chức ASEAN là", "opts": ["hợp tác để cùng nhau phát triển.", "thành lập một liên minh quân sự.", "tiến tới thành lập nước Liên bang.", "tổ chức lại trật tự khu vực châu Á."], "a": 0}, {"tag": "BÀI 4", "q": "Một trong những nội dung hợp tác chủ yếu của các nước ASEAN là", "opts": ["quân sự.", "đối ngoại.", "kinh tế.", "thể thao."], "a": 2}, {"tag": "BÀI 4", "q": "Một trong những khó khăn mà các nước ASEAN phải đương đầu sau khi thành lập là", "opts": ["khủng hoảng tài chính.", "xuất phát điểm rất thấp.", "nhiều dịch bệnh diễn ra.", "xu thế hợp tác khu vực."], "a": 1}, {"tag": "BÀI 4", "q": "Vì sao trong giai đoạn 1979 - 1991 quan hệ giữa Việt Nam và ASEAN là đối đầu, căng thẳng?", "opts": ["Vấn đề Cam-pu-chia.", "Tranh chấp biên giới.", "Xung đột ở Biển Đông.", "Khủng hoảng năng lượng."], "a": 0}, {"tag": "BÀI 4", "q": "Sự kiện Việt Nam gia nhập ASEAN (1995), đã tác động như thế nào đến sự phát triển của tổ chức này?", "opts": ["Đập tan âm mưu nô dịch các nước ASEAN.", "Củng cố nền độc lập mới ở Đông Nam Á.", "Đẩy nhanh quá trình phát triển của ASEAN.", "Thúc đẩy nhanh quá trình phi thực dân hóa."], "a": 2}, {"tag": "BÀI 4", "q": "Một trong những thuận lợi cơ bản mà các nước ASEAN có được sau Chiến tranh thế giới thứ hai (1945) là", "opts": ["đã cơ bản giành được độc lập.", "nhận viện trợ kinh tế của Mỹ.", "khôi phục quan hệ với Nhật.", "thiết lập quan hệ với Liên Xô."], "a": 0}, {"tag": "BÀI 4", "q": "Đâu là nguyên nhân Nhật Bản điều chỉnh chính sách đối ngoại đặt trọng tâm vào quan hệ với Đông Nam Á và ASEAN từ những năm 90 của thế kỷ XX?", "opts": ["Khu vực đông dân, giàu tài nguyên.", "Đây đã là xu thế chung của thế giới.", "Cạnh tranh sức ảnh hưởng với Nga.", "Để xây dựng một số căn cứ quân sự."], "a": 0}, {"tag": "BÀI 4", "q": "Nội dung nào sau đây là hạn chế trong quá trình phát triển của ASEAN từ khi thành lập (1967) đến nay?", "opts": ["Tranh chấp lãnh thổ diễn ra thường xuyên ở Đông Nam Á.", "Sự chênh lệch trình độ phát triển giữa các nước thành viên.", "Mâu thuẫn gay gắt về vấn đề xây dựng các đập thủy điện.", "Sự chi phối và tác động của một số cường quốc bên ngoài."], "a": 1}, {"tag": "BÀI 4", "q": "Nội dung nào sau đây là khó khăn trong quá trình mở rộng thành viên của ASEAN từ sau khi Chiến tranh lạnh kết thúc (1989)?", "opts": ["Sự khác biệt về thể chế chính trị.", "Tác động từ các nước châu Âu.", "Mâu thuẫn gay gắt về tôn giáo.", "Tác động từ chủ nghĩa khủng bố"], "a": 0}, {"tag": "BÀI 4", "q": "Nguyên nhân chủ yếu dẫn đến quan hệ đối thoại, hợp tác và hội nhập giữa tổ chức ASEAN với ba nước Đông Dương từ đầu những năm 90 của thế kỷ XX là", "opts": ["do cuộc Chiến tranh lạnh chấm dứt.", "do đây là xu thế chung của thế giới.", "vấn đề Cam-pu-chia được giải quyết.", "tác động của xu thế Toàn cầu hóa."], "a": 2}, {"tag": "BÀI 4", "q": "Đâu là nguyên nhân đã thúc đẩy Việt Nam gia nhập tổ chức ASEAN?", "opts": ["Quan hệ ASEAN và Việt Nam chuyển sang đối thoại, hợp tác.", "Đây nội dung trong chính sách đối ngoại được Liên Xô đồng ý.", "Tất cả các nước Đông Nam Á đã gia nhập vào tổ chức ASEAN.", "Tổ chức ASEAN phù hợp với yêu cầu phát triển của Việt Nam."], "a": 3}, {"tag": "BÀI 4", "q": "Nội dung nào sau đây không phản ánh vai trò của tổ chức ASEAN đối với khu vực Đông Nam Á?", "opts": ["Là nhân tố hàng đầu đảm bảo môi trường hòa bình, ổn định ở khu vực.", "Quyết định sự phát triển kinh tế - xã hội của các quốc gia trong khu vực.", "Củng cố và tăng cường quan hệ hợp tác giữa các nước ở trong khu vực.", "Thúc đẩy sự tăng trưởng về kinh tế của các nước thành viên ASEAN."], "a": 1}, {"tag": "BÀI 4", "q": "Cơ hội lớn nhất khi Việt Nam gia nhập tổ chức ASEAN (1997) là", "opts": ["khai thác vốn đầu tư, khoa học - công nghệ.", "giao lưu, học hỏi về văn hóa, giáo dục, y tế.", "tiếp thu những kinh nghiệm quản lý sản xuất.", "được mở rộng thị trường trao đổi hàng hóa."], "a": 0}, {"tag": "BÀI 4", "q": "Nội dung nào phản ánh không đúng vai trò của tổ chức ASEAN đối với việc bảo vệ hòa bình, ổn định ở khu vực và Biển Đông?", "opts": ["Đoàn kết nhất trí và thể hiện vai trò, tinh thần trách nhiệm cao.", "Khẳng định các nguyên tắc của luật pháp quốc tế và ASEAN.", "Lên án, phản đối hành động xâm phạm chủ quyền các quốc gia.", "Dùng biện pháp quân sự để bảo vệ hòa bình, ổn định ở khu vực."], "a": 3}, {"tag": "BÀI 4", "q": "Nội dung nào không phản ánh đúng những cơ hội khi Việt Nam gia nhập tổ chức ASEAN?", "opts": ["Thu hút vốn đầu tư và khoa học - công nghệ tiên tiến.", "Tăng cường giao lưu về mọi mặt và mở rộng thị trường.", "Đẩy mạnh được công nghiệp hóa, hiện đại hóa đất nước.", "Tranh thủ viện trợ để giải quyết khó khăn ở trong nước."], "a": 3}, {"tag": "BÀI 4", "q": "Thách thức lớn nhất về mặt kinh tế khi Việt Nam gia nhập tổ chức ASEAN là", "opts": ["chịu sự cạnh tranh quyết liệt.", "tụt hậu về kinh tế, công nghệ.", "sử dụng nguồn vốn bất hợp lý.", "điểm xuất phát thấp về kinh tế."], "a": 1}, {"tag": "BÀI 4", "q": "Từ sự phát triển kinh tế của Xin-ga-po ở những thập kỷ cuối thế kỷ XX, Việt Nam có thể rút ra bài học kinh nghiệm gì để đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước hiện nay?", "opts": ["Tập trung đầu tư xây dựng cơ sở hạ tầng kinh tế.", "Chủ trọng phát triển ngành công nghệ phần mềm.", "Áp dụng thành tựu khoa học - kỹ thuật hiện đại.", "Coi trọng khai thác nguồn tài nguyên thiên nhiên."], "a": 2}, {"tag": "BÀI 4", "q": "Đâu là nhận xét đúng về vai trò của tổ chức ASEAN trên trường quốc tế ?", "opts": ["Liên minh chính trị - kinh tế chiến lược của khu vực Đông Nam Á.", "Diễn đàn hợp tác kinh tế đa phương ở châu Á - Thái Bình Dương.", "Liên minh hợp tác toàn diện, hiệu quả của khu vực Đông Nam Á.", "Tổ chức liên kết kinh tế, thương mại, tài chính lớn nhất của châu Á."], "a": 2}];
+const tfData = [{"tag": "BÀI 1", "stem": "Đọc đoạn thông tin sau đây: Tháng 6-1941, tại Luân Đôn (Anh), các nước Đồng minh ra tuyên bố cam kết cùng hợp tác cả trong chiến tranh và hoà bình. Sự kiện này đã đặt cơ sở cho việc hướng tới thành lập Liên hợp quốc. Từ đó, các nước Đồng minh (vai trò lớn nhất thuộc về Liên Xô, Mỹ và Anh) đã tổ chức nhiều cuộc họp ở Tê-hê-ran (I-ran) và Mát-xcơ-va (Liên Xô) để sớm thành lập một tổ chức quốc tế, nhằm thực hiện việc duy trì hoà bình và an ninh thế giới.\nTại Hội nghị I-an-ta (2-1945), Liên Xô, Mỹ và Anh đã thống nhất thành lập tổ chức Liên hợp quốc. Ngày 24-10-1945, với sự phê chuẩn Hiến chương của các thành viên, tổ chức Liên hợp quốc chính thức được thành lập.", "items": [{"t": "Quá trình hình thành Liên hợp quốc kéo dài từ năm 1941 đến năm 1945, phù hợp tài với khát vọng được sống trong hoà bình của nhân dân thế giới.", "a": true}, {"t": "Cho đến nay, Liên hợp quốc vẫn là tổ chức liên kết quốc tế lớn nhất hành tinh, có nhiệm vụ hàng đầu là tập trung vào ổn định nền kinh tế toàn cầu.", "a": false}, {"t": "Liên Xô, Mỹ và Anh là những nước có vị thế hàng đầu trong việc đặt cơ sở và tích cực trong quá trình thành lập Liên hợp quốc.", "a": true}, {"t": "Việt Nam là một trong những quốc gia sớm gia nhập Liên hợp quốc, sau khi nước Việt Nam Dân chủ Cộng hoà ra đời (9-1945).", "a": false}]}, {"tag": "BÀI 1", "stem": "Đọc tư liệu sau đây: “Không có nội dung nào trong Hiến chương này cho phép Liên hợp quốc can thiệp vào các vấn đề về thực chất thuộc quyền nội bộ của bất kì quốc gia nào hoặc yêu cầu các thành viên đưa những vấn đề đó ra giải quyết theo Hiến chương hiện tại...”.(Trích: Điều 2, Hiến chương Liên hợp quốc)", "items": [{"t": "Theo tư liệu, nguyên tắc hoạt động của Liên hợp quốc được thể hiện tại Điều 2 của Hiến chương Liên hợp quốc.", "a": true}, {"t": "Hiến chương Liên hợp quốc có nhiều nguyên tắc, trong đó nhấn mạnh việc không can thiệp vào công việc nội bộ của các quốc gia.", "a": true}, {"t": "Một nguyên tắc quan trọng trong quá trình hoạt động của Liên hợp quốc là nếu có tranh chấp quốc tế thì các bên phải giải quyết bằng biện pháp hoà bình.", "a": true}, {"t": "Liên hợp quốc quy định các nước thành viên phải tôn trọng toàn vẹn lãnh thổ và độc lập chính trị của 5 cường quốc (Liên Xô, Mỹ, Anh, Pháp và Trung Quốc).", "a": false}]}, {"tag": "BÀI 1", "stem": "Đọc đoạn tư liệu sau đây: “Mọi người sinh ra đều được tự do và bình đẳng về nhân quyền và các quyền.\nMọi người đều được tạo hoá ban cho lí trí và lương tâm, và cần phải đối xử với nhau bằng tình anh em”.\n(Trích: Điều 1, Tuyên ngôn Quốc tế Nhân quyền của Liên hợp quốc)", "items": [{"t": "Tuyên ngôn Quốc tế Nhân quyền của Liên hợp quốc là tuyên ngôn về các quyền của con người nói chung, không có sự phân biệt nước lớn, nước nhỏ.", "a": true}, {"t": "Theo Điều 1 của Tuyên ngôn Quốc tế Nhân quyền, chỉ các dân tộc trên thế giới sau khi giành được độc lập mới có quyền tự do và bình đẳng.", "a": false}, {"t": "Tuyên ngôn Quốc tế Nhân quyền đã góp phần xây dựng một thế giới công bằng hơn, tạo cơ hội phát triển cho tất cả mọi người ở mọi quốc gia trên thế giới.", "a": true}, {"t": "Trong việc bảo đảm quyền con người, Liên hợp quốc chỉ tập trung bảo vệ quyền phụ nữ và trẻ em ở các nước đang chịu “di chứng” của chủ nghĩa thực dân.", "a": false}]}, {"tag": "BÀI 1", "stem": "Đọc đoạn tư liệu sau đây:[Đối với việc thúc đẩy quá trình phi thực dân hoá trên thế giới, năm 1960] “Đại hội đồng Liên hợp quốc đã thông qua bản Tuyển ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân, trao trả độc lập cho các quốc gia và dân tộc thuộc địa... Như thế, Tuyên ngôn đã khẳng định các nước thực dân đã vi phạm nguyên tắc quan trọng nhất của luật pháp quốc tế; khẳng định rõ ràng cơ sở pháp lí quốc tế của cuộc đấu tranh giành độc lập của các dân tộc bị áp bức”.\n(Nguyễn Quốc Hùng, Nguyễn Hồng Quân, Liên hợp quốc và Lực lượng gìn giữ hoà bình Liên hợp quốc, NXB Chính trị quốc gia, Hà Nội, 2008, tr.46)", "items": [{"t": "Liên hợp quốc đóng vai trò quyết định vào quá trình giải trừ chủ nghĩa thực dân.", "a": false}, {"t": "Việt Nam trở thành biểu tượng thúc đẩy quá trình phi thực dân hoá trên thế giới.", "a": true}, {"t": "Mỹ và các nước phương Tây là những quốc gia dân chủ và tiên tiến, đi tiên phong trong việc ủng hộ thúc đẩy quá trình phi thực dân hoá trên thế giới.", "a": false}, {"t": "Cuộc đấu tranh xóa bỏ thuộc địa do các nước đế quốc lập ra trước Chiến tranh thế thứ hai ở châu Á, châu Phi và Mỹ La-tinh được gọi là quá trình phi thực dân hoá.", "a": true}]}, {"tag": "BÀI 1", "stem": "Đọc đoạn tư liệu dưới đây, chọn đúng hoặc sai ở mỗi ý a, b, c, d.\n[Năm 1960], “Đại hội đồng Liên hợp quốc đã thông qua bản Tuyên ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân, trao trả độc lập cho các quốc gia và dân tộc thuộc địa. Đó là một sự kiện chính trị quan trọng. Như thế, tuyên ngôn đã khẳng định các nước thực dân đã vi phạm nguyên tắc quan trọng nhất của luật pháp quốc tế; khẳng định rõ ràng cơ sở pháp lí quốc tế của cuộc đấu tranh giành độc lập của các dân tộc bị áp bức”.\n(Nguyễn Quốc Hùng, Nguyễn Hồng Quân, Liên hợp quốc và Lực lượng gìn giữ hoà bình Liên hợp quốc, NXB Chính trị quốc gia, Hà Nội, 2008, tr.46)", "items": [{"t": "Liên hợp quốc đã chính thức xoá bỏ hình thức phân biệt chủng tộc thông qua bản Tuyên ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân (năm 1960).", "a": false}, {"t": "Tuyên ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân (năm 1960) của Liên hợp quốc đã tạo ra cơ sở pháp lí cho các cuộc đấu tranh giành độc lập của nhân dân các nước Á, Phi, Mỹ La-tinh.", "a": true}, {"t": "Tuyên ngôn về thủ tiêu hoàn toàn chủ nghĩa thực dân (năm 1960) đã thông qua các nguyên tắc hoạt động cơ bản của tổ chức Liên hợp quốc.", "a": false}, {"t": "Đoạn tư liệu đã thể hiện vai trò quan trọng nhất của tổ chức Liên hợp quốc là duy trì, hoà bình, an ninh thế giới.", "a": true}]}, {"tag": "BÀI 1", "stem": "Đọc đoạn tư liệu dưới đây, chọn đúng hoặc sai ở mỗi ý a, b, c, d\n“3. Tất cả các thành viên của Liên hợp quốc giải quyết các tranh chấp quốc tế của họ bằng biện pháp hoà bình, sao cho không tổn hại đến hoà bình, an ninh quốc tế và công li;\n4. Tất cả các quốc gia thành viên Liên hợp quốc từ bỏ đe doạ bằng vũ lực hoặc sử dụng vũ lực trong quan hệ quốc tế nhằm chống lại sự bất khả xâm phạm về lãnh thổ hay nền độc lập chính trị của bất kì quốc gia nào cũng như bằng cách khác trải với những mục đích của Liên hợp quốc”.\n(Trích: Điều 2, Hiến chương Liên hợp quốc)", "items": [{"t": "Các thành viên Liên hợp quốc cam kết giải quyết tranh chấp quốc tế bằng biện pháp hòa bình.", "a": false}, {"t": "Các thành viên Liên hợp quốc có nghĩa vụ tuân thủ Hiến chương Liên hợp quốc.", "a": true}, {"t": "Liên hợp quốc công nhận chủ quyền lãnh thổ và nền độc lập của bất kì quốc gia nào.", "a": false}, {"t": "Nguyên tắc của Liên hợp quốc là giải quyết các tranh chấp quốc tế bằng biện pháp hoà bình.", "a": true}]}, {"tag": "BÀI 2", "stem": "Đọc đoạn tư liệu sau đây:\n\"Trước kia, chế độ quân chủ tại Hy Lạp đã nhờ vào sự giúp đỡ của Anh, nhưng sau Chiến tranh thế giới thứ hai, kinh tế của nước Anh hoàn toàn suy kiệt, lo cho mình còn không xong, nên không thể giúp đỡ gì cho chế độ quân chủ ở Hy Lạp nữa.\nVào ngày 12-3-1947, Tổng thống Tơ-ru-man đã đọc một bài diễn văn tại lưỡng viện\nQuốc hội Mỹ, cho rằng Hy Lạp và Thổ Nhĩ Kỳ nếu bị rơi vào khối xã hội chủ nghĩa, thì cả\nTrung Đông cũng sẽ rơi theo... sẽ làm cho cả Tây Âu bị ảnh hưởng. Do vậy, ông thuyết phục Quốc hội Mỹ chi viện kinh tế và quân sự cho Hy Lạp và Thổ Nhĩ Kỳ với số tiền 400 triệu đô la. Lí luận này về sau được gọi là \"Học thuyết Tơ-ru-man\"'.\n(Vương Kính Chi, Lược sử nước Mỹ (Phong Đảo dịch), NXB Thành phố Hồ Chí Minh, Thành phố Hồ Chí Minh, 2000, tr.145)", "items": [{"t": "Chiến tranh lạnh là cuộc đối đầu gay gắt giữa Mỹ và Liên Xô, chỉ diễn ra ở châu Âu.", "a": false}, {"t": "Thông điệp của Tổng thống Mỹ Tơ-Tu-man đọc trước Quốc hội Mỹ ngày 12-3-1947 đã khởi đầu cuộc Chiến tranh lạnh chống lại Liên Xô và các nước Đông Âu.", "a": true}, {"t": "Nguồn gốc của sự đối đầu căng thẳng giữa Mỹ và Liên Xô xuất phát từ \"vấn đề Hy Lạp và Thổ Nhĩ Kỳ\" sau Chiến tranh thể giới thứ hai.", "a": false}, {"t": "Học thuyết Tơ-ru-man phản ánh chính sách đối ngoại của Mỹ sau Chiến tranh thế giới thứ hai, muốn đưa nước Mỹ trở thành bá chủ thể giới.", "a": true}]}, {"tag": "BÀI 2", "stem": "Đọc đoạn thông tin sau đây:\nTừ đầu những năm 70 của thế ki XX, trên thế giới diễn ra nhiều cuộc gặp gỡ thương lượng của nguyên thủ quôc gia các nước và khu vực: Mỹ và Liên Xô, Mỹ với Trung Quôc, hai miên nước Đức, Đông Âu và Tây Âu,... Tháng 12-1989, trong một cuộc họp không chính thức tại đảo Man-ta (Địa Trung Hải), đại diện hai nhà lãnh đạo cấp cao của Liên Xô (Goóc-ba-chốp) và Mỹ (Bu-sơ) đã chính thức cùng tuyên bố chấm dứt Chiến tranh lạnh. Sau Chiến tranh lạnh, Liên Xô, Mỹ và các nước đã thoả thuận giải quyết cuộc xung đột ở nhiều nơi trên thế giới bằng giải pháp hòa bình: ở Ap-ga-ni-xtan, Cam-pu-chia, Tây Nam Phi,... Nhiều tổ chức liên minh khu vực và châu lục được mở rộng, hoặc thay đổi tên gọi mới, kết nạp thêm thành viên và kết nối liên lục địa (ASEAN, EU, ASEM, APEC,..).", "items": [{"t": "Mặc dù Chiến tranh lạnh vẫn tiếp diễn, nhưng từ đầu những năm 70 của thể kỈ XX xu thế hòa hoãn Đông - Tây đã diễn ra.", "a": false}, {"t": "Xu thế hòa hoãn Đông - Tây chỉ được diễn ra, bàn luận và quyết định bởi các cuộc gặp gỡ thương lượng giữa nguyên thủ quốc gia của hai nước Liên Xô và Mỹ.", "a": false}, {"t": "Trong xu thể hòa hoàn Đông - Tây, Việt Nam luôn ủng hộ và đã thành công trong việc kí Hiệp định Pa-ri (1973) và giải quyết \"vấn đề Cam-pu-chia\" (1991).", "a": true}, {"t": "Chiến tranh lạnh chấm dứt, sau đó là Trật tự thế giới hai cực I-an-ta sụp đồ đã mở ra chiều hướng và những điều kiện giải quyết quan hệ quốc tế bằng giải pháp hoa bình.", "a": true}]}, {"tag": "BÀI 2", "stem": "Đọc đoạn tư liệu sau đây:\n\"Vào thập niên 1980, mối quan hệ nồng ẩm giữa Tông thông Mỹ Ri-gân và nhà lãnh đạo Liên Xô Goóc-ba chốp đã giúp giảm dần tình trạng căng thăng cua Chiên tranh lạnh. Năm 1987, hai nhà lãnh đạo đã đồng ý huy bỏ tên lửa hạt nhân tâm trung. Năm 1989 Goóc-ba chốp cho phép các quốc gia xã hội chủ nghĩa ở Đồng Âu bầu ra chính phủ dân chủ, và đến năm 1991, Liên Xô tan rã thành 15 nước cộng hòa độc lập. Ngày 12-3-1999, Hung-ga-ri, Ba Lan và Cộng hòà Séc gia nhập khối NATO\".\n(King Fisher, Bách khoan thư lịch sử (Nguyễn Đức Tĩnh và Ngô Minh Châu dịch), NXB Thể giới, Hà Nội, 2016, tr.437)", "items": [{"t": "Trật tự thế giới hai cực I-an-ta bắt đầu bị xói mòn và sụp đồ trong thập niên 1980.", "a": false}, {"t": "Chiến tranh lạnh kết thúc và Trật tự thế giới hai cực I-an-ta sụp đồ bắt nguồn từ những nguyên nhân khác nhau, nhưng yếu tố Mỹ và Liên Xô vẫn là quyết định.", "a": true}, {"t": "Cuộc Chiến tranh lạnh đã kết thúc và Trật tự thế giới hai cực I-an-ta đã sụp đổ, nhưng nhiều di chứng của nó vẫn còn và vẫn đang tiếp diễn ở nhiêu nơi trên thê giới.", "a": true}, {"t": "Việc Liên Xô tan rã (1991) đã chính thức chấm dứt cục diện hai cực, hai phe.", "a": true}]}, {"tag": "BÀI 2", "stem": "Đọc đoạn tư liệu sau đây, trong mỗi ý A, B, C, D, học sinh chọn đúng hoặc sai.\n\"Bài học của thời kì Chiến tranh lạnh đã chứng tỏ phương thức quan hệ quốc tể lấy đổi đầu chính trị – quân sự là chủ yếu không còn phù hợp, phải chịu nhiều tổn thất hoặc thất bại như hai nước Xô – Mỹ và một bị thương, một bị mất. Trong khi đó, phương thức lấy hợp tác và cạnh tranh về kinh tế - chính trị là chỉnh lại thu được nhiều tiến bộ, kết quả như các nước Đức, Nhật và NICs. Sự hưng thịnh hay suy vong của một quốc gia quyết định bởi sức mạnh tổng hợp của quốc gia đó, mà chủ yếu là thực lực kinh tế và khoa học – kĩ thuật\".\n(Vũ Dương Ninh (Chủ biên), Một số chuyên đề lịch sử thế giới, NXB Đại học Quốc gia Hà Nội, Hà Nội, 2001, tr.401)", "items": [{"t": "Hợp tác về kinh tế - chính trị làm suy yếu tiềm lực phát triển của từng nước.", "a": false}, {"t": "Tình trạng đối đầu về chính trị - quân sự của Mỹ và Liên Xô trong Chiến tranh lạnh khiến cho hai nước chịu nhiều tổn thất.", "a": true}, {"t": "Thực lực kinh tế và khoa học – kĩ thuật có vai trò quan trọng đối với sự phát triển của một quốc gia.", "a": true}, {"t": "Đoạn tư liệu thể hiện xu thế phát triển chính của thế giới sau Chiến tranh lạnh.", "a": true}]}, {"tag": "BÀI 3", "stem": "Đọc đoạn tư liệu sau đây:\n“Bài học của thời kì Chiến tranh lạnh đã chứng tỏ phương thức quan hệ quốc tế lấy đối đầu chính trị - quân sự là chủ yếu không còn phù hợp, phải chịu nhiều tổn thất hoặc thất bại như hai nước Xô – Mỹ và một bị thương, một bị mất. Trong khi đó, phương thức lấy hợp tác và cạnh tranh về kinh tế - chính trị là chính lại thu được nhiều tiến bộ, kết quả như các nước Đức, Nhật và NICs. Sự hưng thịnh hay suy vong của một quốc gia quyết định bởi sức mạnh tổng hợp của quốc gia đó, mà chủ yếu là thực lực kinh tế và khoa học – kĩ thuật”.\n(Vũ Dương Ninh (Chủ biên), Một số chuyên đề lịch sử thế giới, NXB Đại học Quốc gia Hà Nội, Hà Nội, 2001, tr.401)", "items": [{"t": "Kinh tế và khoa học – kĩ thuật là hai yếu tố chủ yếu tạo nên sức mạnh tổng hợp của một quốc gia sau khi chiến tranh lạnh chấm dứt.", "a": true}, {"t": "Một trong những bài học rút ra từ thời kì chiến tranh lạnh cho tất cả các quốc gia là không nên tập trung vào phát triển quân sự, quốc phòng đất nước.", "a": false}, {"t": "Sau thời kì chiến tranh lạnh, Xô – Mỹ lấy đối đầu về chính trị - quân sự là chủ yếu, trong khi đó Đức và Nhật Bản lại lấy hợp tác và cạnh tranh về kinh tế - chính trị là chủ yếu.", "a": false}, {"t": "Trong thời kì chiến tranh lạnh và sau thời kì chiến tranh lạnh, nội dung của quan hệ quốc tế có sự điều chỉnh từ chỗ lấy yếu tố quân sự sang lấy yếu tố kinh tế là trọng tâm.", "a": true}]}, {"tag": "BÀI 3", "stem": "Đọc đoạn tư liệu sau đây:\n“Trật tự thế giới mới này [đa cực] được hình thành như thế nào, còn tùy thuộc ở nhiều nhân tố: Sự phát triển về thực lực kinh tế, chính trị, quân sự của các cường quốc Mỹ, Nga, Trung Quốc, Anh, Pháp, Nhật Bản, Đức trong cuộc chạy đua về sức mạnh quốc gia tổng hợp,…; Sự lớn mạnh của lực lượng cách mạng thế giới (sự thành bại của công cuộc cải cách, đổi mới ở các nước xã hội chủ nghĩa,…); Sự phát triển của cách mạng khoa học – kĩ thuật sẽ còn tiếp tục tạo ra những “đột phá” và biến chuyển trên cục diện thế giới”.\n(Nguyễn Anh Thái (Chủ biên), Lịch sử thế giới hiện đại, NXB Giáo dục Việt Nam, Hà Nội, 2021, tr.424).", "items": [{"t": "Đoạn tư liệu cung cấp thông tin về những biểu hiện của trật tự thế giới đa cực đang được hình thành hiện nay.", "a": false}, {"t": "Cuộc chạy đua về sức mạnh tổng hợp của các cường quốc là một trong những nhân tố quan trọng tác động đến sự hình thành trật tự thế giới đa cực.", "a": true}, {"t": "Mỹ, Nga, Trung Quốc là những cường quốc giữ vai trò chi phối quan hệ quốc tế trong cả trật tự hai cực I-an-ta và trật tự đa cực.", "a": false}, {"t": "Cuộc cách mạng khoa học – kĩ thuật vừa là nguyên nhân dẫn đến sự xói mòn và sụp đổ của trật tự hai cực I-an-ta, vừa là nhân tố tác động đến sự hình thành của trật tự thế giới đa cực.", "a": true}]}, {"tag": "BÀI 3", "stem": "Đọc đoạn tư liệu sau đây:\nBiểu hiện của xu thế đa cực trước hết là sự gia tăng sức mạnh, tầm ảnh hưởng và vị thế về kinh tế, chính trị, quân sự, đối ngoại,…của các nước lớn như: Trung Quốc, Nga, Ấn Độ, Nhật Bản, một số nước thuộc Liên minh châu Âu (EU),…\nThứ hai là sự suy giảm sức mạnh tương đối của Mỹ trong tương quan so sánh với các cường quốc khác.\nThứ ba là vai trò ngày càng gia tăng của các trung tâm, tổ chức kinh tế, tài chính quốc tế, khu vực.\nTrong xu thế đa cực, Mỹ và Trung Quốc là hai cực có tầm ảnh hưởng lớn, nhưng các nước lớn, các trung tâm kinh tế, chính trị khác cũng đang vươn lên mạnh mẽ để khẳng định vai trò của mình trong quan hệ quốc tế.", "items": [{"t": "Đoạn tư liệu cung cấp thông tin về biểu hiện của xu thế đa cực trong quan hệ quốc tế hiện nay.", "a": true}, {"t": "Trong xu thế đa cực, Mỹ không còn là cường quốc duy nhất nắm vai trò chi phối quan hệ quốc tế.", "a": true}, {"t": "Một trong những điểm khác biệt của trật tự thế giới theo xu thế đa cực so với trật tự hai cực I-an-ta là sự gia tăng sức mạnh và tầm ảnh hưởng của một số cường quốc mới.", "a": true}, {"t": "Mỹ và Trung Quốc là hai cực có tầm ảnh hưởng lớn là một biểu hiện cho sự cân bằng sức mạnh giữa hai hệ thống xã hội đối lập trong trật tự thế giới đa cực. Chủ đề 2. ASEAN: NHỮNG CHẶNG ĐƯỜNG LỊCH SỬ", "a": false}]}, {"tag": "BÀI 4", "stem": "Đọc đoạn tư liệu sau đây:\n1967 - 1976 — Thành lập và bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động. Hội nghị Bộ trưởng Ngoại giao ASEAN là cơ chế hoạch định chính sách cao nhất. Năm 1976, Hiệp ước Ba-li được kí kết, đây là sự kiện đánh dấu bước ngoặt của ASEAN.\n1976 - 1999 — Thiết lập quan hệ chính trị ổn định trong khu vực, mở rộng thành viên và từng bước nâng cao vị thế của ASEAN trên trường quốc tế. ASEAN phát triển số lượng thành viên từ 5 lên 10 nước.\n1999 - 2015 — Hoàn thiện cơ cấu tổ chức, tăng cường hợp tác nội khối và hợp tác quốc tế, từng bước chuẩn bị cho sự ra đời của Cộng đồng ASEAN. Năm 2007, Hiến chương ASEAN được thông qua.\n2015 - nay — Cộng đồng ASEAN được xây dựng và phát triển với ba trụ cột là Cộng đồng Chính trị - An ninh, Cộng đồng Kinh tế và Cộng đồng Văn hoá – Xã hội. ASEAN tăng cường hợp tác và kết nối khu vực, đồng thời không ngừng nâng cao vị thế trong khu vực và trên thế giới.", "items": [{"t": "Điểm nổi bật trong giai đoạn 1967- 1976 là giai đoạn khởi đầu, xây dựng nền móng, tạo tiền đề cho sự hợp tác ASEAN, tập trung vào hợp tác chính trị-an ninh.", "a": true}, {"t": "Hoạt động của ASEAN được khởi sắc từ khi Hiệp ước Bali được kí kết.", "a": true}, {"t": "Trong giai đoạn 1999 đến 2015, ASEAN phát triển số lượng thành viên từ 5 lên 10 nước.", "a": false}, {"t": "Năm 2015 cộng đồng ASEAN được xây dựng và phát triển với ba trụ cột: Cộng đồng kinh tế, cộng đồng xã hội, cộng đồng quân sự.", "a": false}]}, {"tag": "BÀI 4", "stem": "Đọc đoạn tư liệu sau đây:\n1967 - 1976 — Thành lập và bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động. Hội nghị Bộ trưởng Ngoại giao ASEAN là cơ chế hoạch định chính sách cao nhất. Năm 1976, Hiệp ước Ba-li được kí kết, đây là sự kiện đánh dấu bước ngoặt của ASEAN.\n1976 - 1999 — Thiết lập quan hệ chính trị ổn định trong khu vực, mở rộng thành viên và từng bước nâng cao vị thế của ASEAN trên trường quốc tế. ASEAN phát triển số lượng thành viên từ 5 lên 10 nước.\n1999 - 2015 — Hoàn thiện cơ cấu tổ chức, tăng cường hợp tác nội khối và hợp tác quốc tế, từng bước chuẩn bị cho sự ra đời của Cộng đồng ASEAN. Năm 2007, Hiến chương ASEAN được thông qua.\n2015 - nay — Cộng đồng ASEAN được xây dựng và phát triển với ba trụ cột là Cộng đồng Chính trị - An ninh, Cộng đồng Kinh tế và Cộng đồng Văn hoá – Xã hội. ASEAN tăng cường hợp tác và kết nối khu vực, đồng thời không ngừng nâng cao vị thế trong khu vực và trên thế giới.", "items": [{"t": "Từ khi thành lập đến nay, tổ chức ASEAN đã trải qua 5 giai đoạn phát triển chính.", "a": false}, {"t": "Điểm nổi bật trong giai đoạn 1976- 1999 là giai đoạn khởi đầu, xây dựng nền móng, tạo tiền đề cho sự hợp tác ASEAN, tập trung vào hợp tác chính trị-an ninh.", "a": false}, {"t": "Khi thành lập ASEAN, hội nghị Bộ trưởng Ngoại giao ASEAN là cơ chế hoạch định chính sách cao nhất.", "a": true}, {"t": "Cộng đồng ASEAN chính thức được thành lập dựa trên 3 trụ cột là: Cộng đồng Chính trị - An ninh (APSC), Cộng đồng Kinh tế (AEC) và Hiệp ước thân thiện và hợp tác Đông Nam Á (TAC).", "a": false}]}, {"tag": "BÀI 4", "stem": "Đọc đoạn tư liệu sau đây:\n1967 - 1976 — Thành lập và bước đầu phát triển về cơ cấu tổ chức, nguyên tắc hoạt động. Hội nghị Bộ trưởng Ngoại giao ASEAN là cơ chế hoạch định chính sách cao nhất. Năm 1976, Hiệp ước Ba-li được kí kết, đây là sự kiện đánh dấu bước ngoặt của ASEAN.\n1976 - 1999 — Thiết lập quan hệ chính trị ổn định trong khu vực, mở rộng thành viên và từng bước nâng cao vị thế của ASEAN trên trường quốc tế. ASEAN phát triển số lượng thành viên từ 5 lên 10 nước.\n1999 - 2015 — Hoàn thiện cơ cấu tổ chức, tăng cường hợp tác nội khối và hợp tác quốc tế, từng bước chuẩn bị cho sự ra đời của Cộng đồng ASEAN. Năm 2007, Hiến chương ASEAN được thông qua.\n2015 - nay — Cộng đồng ASEAN được xây dựng và phát triển với ba trụ cột là Cộng đồng Chính trị - An ninh, Cộng đồng Kinh tế và Cộng đồng Văn hoá – Xã hội. ASEAN tăng cường hợp tác và kết nối khu vực, đồng thời không ngừng nâng cao vị thế trong khu vực và trên thế giới.", "items": [{"t": "Tổ chức ASEAN được thành lập mở đầu bằng sự kiện năm 1976, Hiệp ước Ba-li được kí kết.", "a": false}, {"t": "Điểm nổi bật trong giai đoạn 1976 - 1999 là giai đoạn khởi đầu, xây dựng nền móng, tạo tiền đề cho sự hợp tác ASEAN, tập trung vào hợp tác chính trị-an ninh.", "a": false}, {"t": "Trong giai đoạn 1976 đến 1999, các nước ASEAN mở rộng quan hệ hợp tác, phát triển số lượng thành viên từ 5 lên 10 nước.", "a": true}, {"t": "Năm 2015 cộng đồng ASEAN được xây dựng và phát triển với ba trụ cột: Cộng đồng Chính trị, Cộng đồng An ninh, Cộng đồng Kinh tế.", "a": false}]}, {"tag": "BÀI 4", "stem": "Đọc đoạn tư liệu sau đây:\nNăm 1976, ASEAN ký Hiệp ước Thân thiện và Hợp tác ở Đông Nam Á (TAC) và thông qua Tuyên bố về sự hòa hợp ASEAN (Hiệp ước Bali), được ký nhân dịp Hội nghị cấp cao ASEAN lần thứ nhất. TAC đặt nền móng cho việc xây dựng chuẩn mực ứng xử giữa các quốc gia ở khu vực nhằm thúc đẩy nền hòa bình, sự thân thiện và hợp tác giữa các bên tham gia. Tuyên bố Bali khẳng định các nỗ lực thúc đẩy hòa bình, tiến bộ và phồn vinh của các nước thành viên và cam kết mở rộng hợp tác ASEAN trong các lĩnh vực kinh tế, văn hóa-xã hội và chính trị.", "items": [{"t": "Hiệp ước Thân thiện và Hợp tác ở Đông Nam Á (Hiệp ước Bali) được kí kết năm 1967 tại Băng Cốc (Thái Lan).", "a": false}, {"t": "Hiệp ước Bali đặt nền móng cho việc xây dựng chuẩn mực ứng xử giữa các quốc gia ở khu vực nhằm thúc đẩy nền hòa bình, sự thân thiện và hợp tác giữa các bên tham gia.", "a": true}, {"t": "ASEAN phấn đấu trở thành tổ chức bao gồm tất cả các quốc gia khu vực châu Á - Thái Bình Dương.", "a": false}, {"t": "ASEAN được thành lập nhằm mục đích chính là tăng cường hợp tác kinh tế, văn hoá, xã hội, tạo điều kiện cho các nước thành viên phát triển và hội nhập với khu vực, thế giới.", "a": true}]}, {"tag": "BÀI 4", "stem": "Đọc đoạn tư liệu sau đây:\nCác Quốc gia thành viên ASEAN sẽ hoạt động theo các Nguyên tắc dưới đây: (a) Tôn trọng độc lập, chủ quyền, bình đẳng, toàn vẹn lãnh thổ và bản sắc dân tộc của tất cả các Quốc gia thành viên; (b) Cùng cam kết và chia sẻ trách nhiệm tập thể trong việc thúc đẩy hòa bình, an ninh và thịnh vượng ở khu vực; (c) Không xâm lược, sử dụng hoặc đe dọa sử dụng vũ lực hay các hành động khác dưới bất kỳ hình thức nào trái với luật pháp quốc tế; (d) Giải quyết các tranh chấp bằng biện pháp hòa bình; (e) Không can thiệp vào công việc nội bộ của các Quốc gia thành viên ASEAN;...\n(Chương I: Các mục tiêu và nguyên tắc- Trích trong Hiến chương ASEAN, năm 2007)", "items": [{"t": "Các nguyên tắc hoạt động của tổ chức ASEAN lần đầu tiên được thông qua trong Hiến chương ASEAN năm 2007.", "a": false}, {"t": "Các nguyên tắc hoạt động của tổ chức ASEAN làm nền tảng cho quan hệ giữa các quốc gia thành viên và với bên ngoài.", "a": true}, {"t": "5 nguyên tắc chính của ASEAN được nêu trong Hiệp ước Thân thiện và Hợp tác Đông Nam Á (Hiệp ước Bali), ký tại Hội nghị Cấp cao ASEAN lần thứ nhất tại Bali năm 1976.", "a": true}, {"t": "Nguyên tắc giải quyết các tranh chấp bằng biện pháp hòa bình là nguyên tắc hoạt động của tổ chức Liên hợp quốc cũng là điều khoản trong Hiệp định Giơnevơ (1954) về Đông Dương, Hiệp định Pari (1973) về Việt Nam và Hiệp ước Bali của ASEAN (1976)", "a": true}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (0,25 điểm / ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ 4 ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = [null,null,null,null];
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/4 ý';
+      answeredPts++;
+      scorePts += right/4;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / 4; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+/* Đáp án đúng trong đề gốc gần như luôn ở vị trí A -> trộn vị trí A–D ngay khi mở bài */
+applyShuffle('mcq', 'answers');
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

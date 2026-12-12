@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch sử 12 — Ôn tập · Bài 6</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+
+  .tf-table-wrap { overflow-x:auto; margin-top:10px; }
+  .tf-table { border-collapse:collapse; width:100%; font-style:normal; font-size:0.82rem; color:var(--ink); }
+  .tf-table th, .tf-table td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; line-height:1.4; }
+  .tf-table th { background:rgba(0,0,0,0.05); font-weight:700; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · BÀI 6</div>
+  <h1>Lịch sử</h1>
+  <p class="sub">Bài 6 · Cách mạng tháng Tám năm 1945 — 35 câu trắc nghiệm &amp; 6 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (mặc định theo thứ tự đề gốc)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "BÀI 6", "q": "Một trong những địa phương giành được chính quyền sớm nhất trong Tổng khởi nghĩa tháng Tám năm 1945 là", "opts": ["Thanh Hóa.", "Quảng Nam.", "Hưng Yên.", "Cao Bằng."], "a": 1}, {"tag": "BÀI 6", "q": "Một trong những địa phương giành chính quyền sau cùng trong Tổng khởi nghĩa tháng Tám năm 1945 là", "opts": ["Cần Thơ.", "Hà Tiên.", "Móng Cái.", "Lai Châu."], "a": 1}, {"tag": "BÀI 6", "q": "Ngày 13/8/1945, Trung ương Đảng và Tổng bộ Việt Minh đã thông qua quyết định nào dưới đây?", "opts": ["Quyết định khởi nghĩa ở Hà Nội.", "Đã phát động cao trào kháng Nhật.", "Phát lệnh Tổng khởi nghĩa cả nước.", "Thống nhất lực lượng vũ trang Việt Nam."], "a": 2}, {"tag": "BÀI 6", "q": "Hội nghị toàn quốc của Đảng Cộng sản Đông Dương họp ở Tân Trào (14 - 15/8/1945) đã thông qua kế hoạch nào sau đây?", "opts": ["Thống nhất các lực lượng vũ trang.", "Quyết định khởi nghĩa ở Hà Nội.", "Lãnh đạo toàn dân Tổng khởi nghĩa.", "Giải phóng dân tộc trong năm 1945."], "a": 2}, {"tag": "BÀI 6", "q": "Nội dung nào sau đây là điều kiện khách quan thuận lợi cho Cách mạng tháng Tám nổ ra?", "opts": ["Chiến tranh thế giới thứ hai đã bùng nổ.", "Phát xít Đức đầu hàng quân Đồng minh.", "Mỹ ném bom nguyên tử xuống Nhật Bản.", "Nhật đầu hàng Đồng minh không điều kiện."], "a": 3}, {"tag": "BÀI 6", "q": "Thời cơ khách quan thuận lợi của Cách mạng tháng Tám là sự kiện nào sau đây?", "opts": ["Nhật đảo chính lật đổ Pháp trên toàn Đông Dương (9/3/1945).", "Mỹ ném hai quả bom nguyên tử xuống Nhật (6, 9/8/1945).", "Đức đã đầu hàng quân Đồng minh vô điều kiện (9/5/1945).", "Phát xít Nhật đầu hàng Đồng minh vô điều kiện (15/8/1945)."], "a": 3}, {"tag": "BÀI 6", "q": "Sự kiện nào sau đây đánh dấu nước Việt Nam Dân chủ Cộng hòa được thành lập?", "opts": ["Hồ Chí Minh đọc Tuyên ngôn độc lập (2/9/1945).", "Đại hội quốc dân họp ở Tân Trào (8/1945).", "Hội nghị đại biểu toàn quốc của Đảng (8/1945).", "Tiến hành Tổng tuyển cử bầu Quốc hội (1/1946)."], "a": 0}, {"tag": "BÀI 6", "q": "Theo những quy định tại hội nghị Pốt-đam, việc giải giáp quân Nhật ở Đông Dương được giao cho", "opts": ["Anh.", "Pháp.", "Đức.", "Mỹ."], "a": 0}, {"tag": "BÀI 6", "q": "Ngày 9/8/1945, quân đội Liên Xô tham chiến chống Nhật ở châu Á khi đã tấn công", "opts": ["quân Đức ở Béc-lin.", "đạo quân Quan Đông.", "Nhật ở Đông Dương.", "tàn dư phát xít Đức."], "a": 1}, {"tag": "BÀI 6", "q": "Trước khi Cách mạng tháng Tám nổ ra, lực lượng thân Nhật nào sau đây tồn tại ở Việt Nam?", "opts": ["Bọn Việt Quốc và Việt Cách.", "Chính phủ kháng chiến Fulro.", "Chính phủ Trần Trọng Kim.", "Nhà nước Tin Lành Đề-ga."], "a": 2}, {"tag": "BÀI 6", "q": "Tổ chức cách mạng nào sau đây đã lãnh đạo nhân dân ta tiến hành cuộc Cách mạng tháng Tám giành được thắng lợi?", "opts": ["Đảng Cộng sản Đông Dương.", "Đảng Cộng sản Việt Nam.", "Đảng Lao động Việt Nam.", "Việt Nam Quốc dân đảng."], "a": 0}, {"tag": "BÀI 6", "q": "Hình thức đấu tranh nào sau đây không được tiến hành trong Tổng khởi nghĩa tháng Tám (1945)?", "opts": ["Quân sự.", "Chính trị.", "Binh vận.", "Nghị trường."], "a": 3}, {"tag": "BÀI 6", "q": "Trước khi Tổng khởi nghĩa tháng Tám (1945) nổ ra, Đảng Cộng sản Đông Dương đã xây dựng được căn cứ địa cách mạng nào sau đây?", "opts": ["Việt Bắc.", "Đông Bắc.", "Tây Bắc.", "Nam Bộ."], "a": 0}, {"tag": "BÀI 6", "q": "Cuộc tập dượt đầu tiên chuẩn bị cho Cách mạng tháng Tám (1945) là", "opts": ["Phong trào Đông Du.", "Phong trào Cần Vương.", "Phong trào 1930 - 1931.", "Phong trào 1936 - 1939."], "a": 2}, {"tag": "BÀI 6", "q": "Một trong những nguyên nhân khách quan dẫn tới thắng lợi của Cách mạng tháng Tám (1945) là", "opts": ["những thắng lợi của khối Đồng minh.", "sự chuẩn bị của Đảng trong 15 năm.", "tinh thần đoàn kết của nhân dân.", "sự giúp đỡ của Liên Xô, Trung Quốc."], "a": 0}, {"tag": "BÀI 6", "q": "Hành động thể hiện sự nhạy bén, kịp thời của Đảng Cộng sản Đông Dương trước những chuyển biến của tình hình thế giới vào đầu tháng 8/1945 là", "opts": ["thành lập Ủy ban dân tộc giải phóng Việt Nam.", "triệu tập Hội nghị toàn quốc của Đảng ở Tân Trào.", "đã gấp rút thành lập 19 ban xung phong Nam tiến.", "lập Ủy ban khởi nghĩa toàn quốc, ra quân lệnh số 1."], "a": 3}, {"tag": "BÀI 6", "q": "Đại hội Quốc dân họp ở Tân Trào (từ ngày 16 - 17/8/1945) thể hiện", "opts": ["ý chí thống nhất đoàn kết và nguyện vọng của toàn dân.", "cuộc Tổng khởi nghĩa đã diễn ra và thắng lợi nhanh chóng.", "chủ trương Tổng khởi nghĩa giành chính quyền của Đảng.", "quyết tâm phối hợp với phe Đồng minh để chống phát xít."], "a": 0}, {"tag": "BÀI 6", "q": "Trong Tổng khởi nghĩa tháng Tám năm 1945, thắng lợi ở Hà Nội, Huế, Sài Gòn có ý nghĩa", "opts": ["Tổng khởi nghĩa giành chính quyền được thắng lợi trong cả nước.", "ảnh hưởng lớn và quyết định đến các địa phương trong cả nước.", "đó là các cuộc khởi nghĩa hình mẫu trong Cách mạng tháng Tám.", "đánh dấu Cách mạng tháng Tám giành được thắng lợi hoàn toàn."], "a": 1}, {"tag": "BÀI 6", "q": "Thời cơ của Tổng khởi nghĩa tháng Tám được xác định trong khoảng thời gian từ khi", "opts": ["Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.", "Mỹ tuyên chiến với Nhật đến trước khi quân Đồng minh vào Đông Dương.", "Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.", "Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương."], "a": 3}, {"tag": "BÀI 6", "q": "Sự kiện nào dưới đây đánh dấu chế độ phong kiến ở Việt Nam đã sụp đổ hoàn toàn?", "opts": ["Giành được chính quyền ở Hà Nội.", "Vua Bảo Đại đã tuyên bố thoái vị.", "Khởi nghĩa thắng lợi trong cả nước.", "Hồ Chí Minh đọc Tuyên ngôn Độc lập."], "a": 1}, {"tag": "BÀI 6", "q": "Thắng lợi nào của nhân dân Việt Nam đã góp phần xóa bỏ chủ nghĩa phát xít trên thế giới?", "opts": ["Cách mạng tháng Tám 1945.", "Hiệp định Giơ-ne-vơ được ký.", "Hiệp định Pa-ris được ký kết.", "Chính quyền Xô viết thành lập."], "a": 0}, {"tag": "BÀI 6", "q": "Nguyên nhân nào sau đây là nhân tố quyết định dẫn tới thắng lợi của Tổng khởi nghĩa tháng Tám (1945)?", "opts": ["Sự lãnh đạo sáng suốt của Đảng.", "Tinh thần đoàn kết quốc tế vô sản.", "Nhật đầu hàng quân Đồng minh.", "Thắng lợi của Hồng quân Liên Xô."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những nội dung thể hiện vai trò của Mặt trận Việt Minh đối với thắng lợi của Tổng khởi nghĩa tháng Tám (1945) là", "opts": ["lực lượng quyết định.", "lực lượng xung kích.", "đoàn kết toàn dân tộc.", "chính đảng lãnh đạo."], "a": 2}, {"tag": "BÀI 6", "q": "Lực lượng nào sau đây đóng vai trò quyết định đến thắng lợi của Cách mạng tháng Tám (1945)?", "opts": ["Vũ trang.", "Chính trị.", "Trí thức.", "Nông dân."], "a": 1}, {"tag": "BÀI 6", "q": "Lực lượng nào sau đây đóng vai trò xung kích, hỗ trợ cho lực lượng chính trị trong Cách mạng tháng Tám (1945) là", "opts": ["Vũ trang.", "Công nhân.", "Trí thức.", "Nông dân."], "a": 0}, {"tag": "BÀI 6", "q": "Giai cấp đông đảo hăng hái nhất tham gia cuộc Cách mạng tháng Tám (1945) là", "opts": ["Vũ trang.", "Chính trị.", "Trí thức.", "Nông dân."], "a": 3}, {"tag": "BÀI 6", "q": "Trong cuộc Cách mạng tháng Tám (1945) nhân dân Việt Nam đã giành lại chính quyền từ trong tay kẻ thù nào?", "opts": ["Nhật.", "Anh.", "Pháp.", "Mỹ."], "a": 0}, {"tag": "BÀI 6", "q": "Thắng lợi của nhân dân Việt Nam trong Cách mạng tháng Tám đã có tác động như thế nào đến phong trào cách mạng thế giới?", "opts": ["Làm thất bại chiến lược toàn cầu của Mỹ.", "Cổ vũ phong trào cách mạng trên thế giới.", "Góp phần cho sự ra đời của hơn 100 nước.", "Xây dựng vững chắc thành trì cách mạng."], "a": 1}, {"tag": "BÀI 6", "q": "Vì sao việc giành được chính quyền ở Hà Nội, Huế, Sài Gòn có tác động quan trọng đến thắng lợi của Cách mạng tháng Tám (1945)?", "opts": ["Đây là nơi đặt cơ quan đầu não của địch.", "Những tỉnh này giàu có, nhiều tài nguyên.", "Lực lượng địch ở đây bố trí mỏng và yếu.", "Đã tiêu diệt hết lực lượng của quân Nhật."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những điểm giống nhau giữa Cách mạng tháng Tám (1945) ở Việt Nam và Cách mạng tháng Mười Nga (1917) là gì?", "opts": ["Đưa nhân dân lao động làm chủ đất nước.", "Đã góp phần đánh bại chủ nghĩa phát xít.", "Đã mở ra thời kỳ hiện đại trong lịch sử.", "Làm xoay chuyển lớn cục diện thế giới."], "a": 0}, {"tag": "BÀI 6", "q": "Nội dung nào sau đây là bài học kinh nghiệm trong lãnh đạo Tổng khởi nghĩa giành chính quyền năm 1945 của Đảng Cộng sản Đông Dương?", "opts": ["Phải xây dựng được khối liên minh công - nông, xây dựng đoàn kết quốc tế.", "Tổ chức, lãnh đạo quần chúng đấu tranh công khai và hợp pháp, nửa hợp pháp.", "Phải chú ý xây dựng lực lượng vũ trang hùng mạnh để quyết định chiến trường.", "Khởi nghĩa từng phần, giành chính quyền từng bộ phận, chớp thời cơ khởi nghĩa."], "a": 3}, {"tag": "BÀI 6", "q": "Bài học kinh nghiệm nào sau đây được Đảng Cộng sản Đông Dương rút ra về tập hợp, tổ chức lực lượng, phân hóa và cô lập kẻ thù trong Cách mạng tháng Tám năm 1945?", "opts": ["Thành lập mặt trận thống nhất rộng rãi trên cơ sở liên minh công - nông.", "Giải quyết tốt những yêu cầu và nguyện vọng trước mắt của quần chúng.", "Tập trung tất cả các lực lượng để tấn công nhiều kẻ thù cùng một lúc.", "Triệt để tận dụng những điều kiện khách quan và chủ quan thuận lợi."], "a": 0}, {"tag": "BÀI 6", "q": "Một trong những bài học được rút ra từ Cách mạng tháng Tám năm 1945 có ý nghĩa quan trọng trong công cuộc xây dựng và phát triển đất nước hiện nay là", "opts": ["tận dụng, phát huy truyền thống đoàn kết của nhân dân ba nước Đông Dương.", "kết hợp xây dựng lực lượng vũ trang với sức mạnh của lực lượng quốc tế.", "cần dự đoán chính xác và nhanh chóng nắm bắt thời cơ để giành thắng lợi.", "linh hoạt, quyết đoán trong việc kết hợp các hình thức đấu tranh ngoại giao."], "a": 2}, {"tag": "BÀI 6", "q": "Nhận định “Cách mạng tháng Tám là ăn may, là lấp lỗ trống quyền lực”. Đúng hay sai? Vì sao?", "opts": ["Đúng, vì khi đó trên đất nước chưa hề có một chính quyền nào hợp pháp.", "Đúng, vì quân Nhật đã đầu hàng, quân Đồng Minh chưa vào Đông Dương.", "Sai, vì Đảng, nhân dân đã có sự chuẩn bị tốt, chu đáo suốt mười lăm năm.", "Sai, vì Cách mạng tháng Tám đã nhận được sự hỗ trợ của phe Đồng minh."], "a": 2}, {"tag": "BÀI 6", "q": "Nhận định nào sau đây đúng về vai trò của Chủ tịch Hồ Chí Minh đối với thắng lợi của Cách mạng tháng Tám 1945?", "opts": ["Trực tiếp cùng với Đảng lãnh đạo cuộc Cách mạng tháng Tám thắng lợi.", "Liên hệ với Trung Quốc, Liên Xô để tranh thủ sự ủng hộ cho cách mạng.", "Lập và thông qua danh sách chính phủ lâm thời của nước Việt Nam mới.", "Trực tiếp lãnh đạo lực lượng vũ trang đánh chiếm cơ quan đầu não kẻ thù. C."], "a": 0}];
+const tfData = [{"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\n“Ngày 12/3/1945, Trung ương Đảng ra Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta”, trong đó phân tích: “Mặc dù tình hình chính trị khủng hoảng sâu sắc, nhưng điều kiện khởi nghĩa ở Đông Dương chưa thực sự chín muồi” và dự báo “ba cơ hội tốt” “sẽ giúp cho những điều kiện khởi nghĩa ở Đông Dương chín muồi một cách mau chóng và một cao trào cách mạng nổi dậy; Chính trị khủng hoảng (quân thù không rảnh tay đối phó với cách mạng); Nạn đói ghê gớm (quần chúng oán ghét quân cướp nước); Chiến tranh đến giai đoạn quyết liệt (Đồng minh sẽ đổ bộ vào Đông Dương đánh Nhật)”.\nVăn kiện Đảng Toàn tập, Nxb: Chính trị quốc gia Hà Nội, 2000, tập 7, tr.366.", "items": [{"t": "Kẻ thù của nhân dân ta là Pháp – Nhật đang suy yếu và mâu thuẫn sâu sắc với nhau.", "a": true}, {"t": "Kẻ thù đã ngã gục hoàn toàn, là điều kiện khách quan thuận lợi cho ta giành chính quyền.", "a": false}, {"t": "Những điều kiện chủ quan và khách quan để nhân dân ta giành chính quyền đang đến dần.", "a": true}, {"t": "Thời cơ cách mạng đã chín muồi để nhân dân ta đứng lên tổng khởi nghĩa giành chính quyền.", "a": false}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\nQuân lệnh số 1 của Ủy ban khởi nghĩa toàn quốc Việt Nam (8 - 1945) có viết: “Hỡi quân dân toàn quốc! ... Phát xít Nhật đã đầu hàng Đồng minh, quân đội Nhật đã bị tan rã tại khắp các mặt trận, kẻ thù chúng ta đã ngã gục. Giờ Tổng khởi nghĩa đã đánh! Cơ hội có một cho quân dân Việt Nam vùng dậy giành lấy quyền độc lập của nước nhà...”\n(Hệ thống tư liệu lịch sử gốc trong dạy học lịch sử ở trường phổ thông, Nguyễn Văn Ninh - Trang 357)", "items": [{"t": "Kẻ thù chính của nhân dân Việt Nam trong Cách mạng tháng Tám năm 1945 là phát xít Nhật.", "a": true}, {"t": "Phát xít Nhật đầu hàng là yếu tố khách quan thuận lợi để ta Tổng khởi nghĩa giành chính quyền.", "a": true}, {"t": "Thời cơ “ngàn năm có một” cho Tổng khởi nghĩa kết thúc khi Phát xít Nhật đầu hàng.", "a": false}, {"t": "Cách mạng muốn thành công cần đúng thời cơ và điều kiện khách quan là yếu tố quyết định thắng lợi.", "a": false}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau:\nNói về thắng lợi của cách mạng tháng Tám, Bác đã viết: “Vì sao có cuộc thắng lợi đó? Một phần là vì tình hình quốc tế thuận tiện cho ta. Nhất là vì lực lượng của cuộc toàn dân đoàn kết. Tất cả các dân tộc, các giai cấp, các địa phương, các tôn giáo đều nổi dậy theo lá cờ Việt Minh để tranh lại quyền độc lập cho tổ quốc. Lực lượng toàn dân là lực lượng vĩ đại hơn hết. Không ai thắng được lực lượng đó” (HCM toàn tập, tập 4, 2010, tr19)", "items": [{"t": "Tình hình quốc tế mà Bác nhắc trong đoạn trích là Liên Xô, Trung Quốc giúp đỡ ta.", "a": false}, {"t": "Sức mạnh đoàn kết của toàn dân là một trong những nhân tố quan trọng làm nên thắng lợi của cách mạng tháng Tám.", "a": true}, {"t": "Chủ trương đại đoàn kết toàn dân của Người tiếp tục được phát huy trong công cuộc xây dựng và phát triển đất nước hiện nay.", "a": true}, {"t": "Cách mạng tháng Tám năm 1945 để lại bài học kinh nghiệm về nhận biết thời cơ và chớp thời cơ.", "a": true}]}, {"tag": "BÀI 6", "stem": "Cho đoạn tư liệu sau đây:\n“Cách mạng tháng Tám năm 1945 ở nước ta giành được thắng lợi trong thời đại cách mạng vô sản. Nó phản ánh tính chất thời đại, mang lại những nhận thức mới mẻ và triệt để trong quan niệm cũng như giải pháp để giải quyết vấn đề độc lập dân tộc. Từ thắng lợi đó, nhận thức của chúng ta đã vượt qua những mâu thuẫn và hạn chế trong việc giải quyết vấn đề độc lập dân tộc theo lập trường phong kiến và tư sản”.\n(Ban chỉ đạo Tổng kết chiến tranh thuộc Bộ Chính trị, Chiến tranh cách mạng Việt Nam 1945 – 1975 thắng lợi và bài học, NXB Chính trị quốc gia, Hà Nội, 2000, tr.68).", "items": [{"t": "Đoạn tư liệu trên đề cập đến ý nghĩa của Cách mạng tháng Tám năm 1945 ở Việt Nam.", "a": true}, {"t": "Cách mạng tháng Tám năm 1945 góp phần thực hiện mục tiêu dân tộc và thời đại.", "a": true}, {"t": "Thực tiễn cho thấy Cách mạng tháng Tám (1945) ở Việt Nam diễn ra trên quy mô toàn quốc, giải quyết được triệt để mâu thuẫn cơ bản trong xã hội.", "a": false}, {"t": "Cách mạng tháng Tám (1945) ở Việt Nam đặt dưới sự lãnh đạo thống nhất của chính đảng vô sản đã lên cầm quyền, có sự kết hợp đấu tranh vũ trang với chính trị.", "a": false}]}, {"tag": "BÀI 6", "stem": "Đọc đoạn tư liệu sau đây:\nĐảng Cộng sản Đông Dương đã có quá trình chuẩn bị liên tục trong suốt 15 năm. Lực lượng chính trị, lực lượng vũ trang, căn cứ địa cách mạng từng bước được xây dựng, củng cố; quần chúng được tập dượt đấu tranh. Trong quá trình khởi nghĩa giành chính quyền, có sự phối hợp sáng tạo giữa các lực lượng và hình thức đấu tranh.", "items": [{"t": "Đảng Cộng sản Đông Dương trực tiếp lãnh đạo cách mạng tháng Tám thành công.", "a": true}, {"t": "Quá trình chuẩn bị cho cách mạng tháng Tám năm 1945 ở Việt Nam kéo dài 15 năm.", "a": true}, {"t": "Quần chúng được tập dượt đấu tranh góp phần xây dựng lực lượng chính trị hùng hậu.", "a": true}, {"t": "Đấu tranh vũ trang đóng vai trò nòng cốt, quyết định trong thắng lợi của cách mạng tháng Tám năm 1945 ở nước ta.", "a": false}]}, {"tag": "BÀI 6", "stem": "Cho đoạn tư liệu sau đây:\n“Thắng lợi của Cách mạng tháng Tám là thắng lợi của đường lối giương cao ngọn cờ dân tộc, dân chủ của Đảng, kết hợp đúng đắn hai nhiệm vụ chống đế quốc và chống phong kiến, coi trọng nhiệm vụ chống đế quốc. [...]. Đó là thắng lợi của đường lối đấu tranh kiên quyết và khôn khéo sử dụng các loại hình bạo lực cách mạng, kết hợp chính trị với vũ trang, lấy lực lượng chính trị của quần chúng giữ vai trò quyết định, kết hợp nông thôn với thành thị, kết hợp các loại hình thức đấu tranh hợp pháp và không hợp pháp, từ thấp lên cao, từ khởi nghĩa từng phần tiến lên tổng khởi nghĩa”.\n(Ban chỉ đạo Tổng kết chiến tranh thuộc Bộ Chính trị, Chiến tranh cách mạng Việt Nam 1945 – 1975 thắng lợi và bài học, NXB Chính trị quốc gia, Hà Nội, 2000, tr.62, 63).", "items": [{"t": "Cách mạng tháng Tám sử dụng bạo lực cách mạng, coi trọng nhiệm vụ chống phong kiến hơn chống đế quốc.", "a": false}, {"t": "Thắng lợi của Cách mạng tháng Tám đã hoàn thành cuộc cách mạng dân tộc dân chủ nhân dân trên cả nước.", "a": false}, {"t": "Thắng lợi của Tổng khởi nghĩa tháng Tám có sự kết hợp hài hoà giữa địa bàn nông thôn và thành thị, mở ra kỷ nguyên giải phóng xã hội, giải phóng con người.", "a": true}, {"t": "Cách mạng tháng Tám có tính chất dân tộc điển hình vì đã xây dựng được một hình thức chính quyền nhà nước rộng rãi hơn chính quyền công nông.", "a": true}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (chia đều cho các ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function tableHTML(rows) {
+  if (!rows || !rows.length) return '';
+  const head = '<tr>' + rows[0].map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  const body = rows.slice(1).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+  return '<div class="tf-table-wrap"><table class="tf-table">' + head + body + '</table></div>';
+}
+
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}${tableHTML(q.table)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ ${q.items.length} ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = q.items.map(() => null);
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/' + q.items.length + ' ý';
+      answeredPts++;
+      scorePts += right/q.items.length;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / card.querySelectorAll('.tf-item').length; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

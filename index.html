@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Bài Tập Trắc Nghiệm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <!-- Màn hình danh sách bài tập theo môn (Giống ảnh 3) -->
+  <main id="homeView" class="home-wrap"></main>
+
+  <!-- Màn hình làm bài từng câu (Giống ảnh 1 & 2) -->
+  <section id="examView" class="exam-view hidden">
+    <header class="exam-topbar">
+      <div class="exam-meta-left">
+        <span><strong>Môn:</strong> <span id="examSubjectLabel" class="hl-red">—</span></span>
+        <span><strong>Bài:</strong> <span id="examTitleLabel" class="hl-red">—</span></span>
+      </div>
+      <button id="exitExamBtn" class="btn-back-circle" type="button" title="Quay lại danh sách">↩</button>
+    </header>
+
+    <div class="exam-toolbar">
+      <div class="toolbar-left">
+        <button id="openListBtn" class="tool-pill" type="button">☰ <span id="totalQBadge">0 Câu hỏi</span></button>
+        <button id="openInfoBtn" class="tool-pill active-sky" type="button">ⓘ Thông tin</button>
+        <button id="resetExamBtn" class="tool-pill" type="button">↻ Làm lại ▾</button>
+      </div>
+      <div class="toolbar-right">
+        <button id="soundToggleBtn" class="tool-pill" type="button">🔊 Âm thanh</button>
+        <div class="status-timer-pill">
+          <span id="doneCounter">❖ Đã làm: 0/0</span>
+          <span id="examTimer">00:00 ⏳</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="questionBox" class="question-box"></div>
+
+    <div class="answer-box">
+      <div id="answerHeader" class="answer-header"></div>
+      <div id="optionsGrid" class="options-grid"></div>
+    </div>
+
+    <div class="exam-bottom-nav">
+      <button id="prevQBtn" class="nav-pill-btn nav-prev" type="button">‹</button>
+      <button id="gradeTFBtn" class="nav-pill-btn nav-check" type="button">ⓘ Xem lại</button>
+      <button id="nextQBtn" class="nav-pill-btn nav-next" type="button">Câu 2 ›</button>
+    </div>
+  </section>
+
+  <!-- Modal danh sách câu hỏi / Thông tin -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="modalTitle" style="font-size:1.05rem;">Danh sách câu hỏi</h3>
+        <button id="closeModalBtn" class="tool-pill" type="button">✕ Đóng</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</body>
+</html>

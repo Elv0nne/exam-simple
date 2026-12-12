@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tin học 12 — Đa phương tiện (HTML)</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+
+  .tf-item .tf-wrap { flex:1; }
+  .item-note { margin-top:4px; font-size:0.78rem; color:var(--stamp); font-style:italic; }
+  .tf-passage { font-size:0.88rem; }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · GIỮA KÌ 1</div>
+  <h1>Tin học 12</h1>
+  <p class="sub">Đa phương tiện trong HTML — 25 câu trắc nghiệm &amp; 5 câu Đúng–Sai</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (đáp án đã tự trộn khi mở bài)</span>
+    <button class="sb-btn primary" data-kind="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-kind="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="section-title">
+    <span class="letter">B.</span>
+    <span class="txt">Trắc nghiệm Đúng – Sai</span>
+    <span class="hint">mỗi câu có 4 ý a–d</span>
+  </div>
+
+  <div class="shuffle-bar" id="tfBar">
+    <span class="sb-label">Trộn câu hỏi / các ý a–d</span>
+    <button class="sb-btn primary" data-kind="tf" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-kind="tf" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-kind="tf" data-mode="answers">Trộn các ý</button>
+    <button class="sb-btn ghost" data-kind="tf" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="tfStatus"></span>
+  </div>
+
+  <div id="tfContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [{"tag": "ĐA PHƯƠNG TIỆN", "q": "Trong HTML, thẻ <img> thuộc loại thẻ nào?", "opts": ["Thẻ đôi (phải có thẻ kết thúc)", "Thẻ đơn (không có thẻ kết thúc)", "Thẻ định dạng tiêu đề", "Thẻ tạo khung nội tuyến"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thuộc tính src trong thẻ <img> có vai trò gì?", "opts": ["Chỉ đường dẫn tới tệp hình ảnh cần hiển thị", "Cung cấp văn bản thay thế khi hình ảnh bị lỗi", "Thiết lập chiều rộng cho hình ảnh theo pixel", "Tạo hiệu ứng đổ bóng cho hình ảnh"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thuộc tính nào cung cấp văn bản thay thế nếu hình ảnh không hiển thị được?", "opts": ["title", "name", "alt", "link"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Hai thuộc tính thiết lập kích thước cho hình ảnh và video là", "opts": ["width và height", "size và length", "border và margin", "top và left"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Cặp thẻ nào dùng để chèn tệp âm thanh vào trang web?", "opts": ["<sound>...</sound>", "<music>...</music>", "<audio>...</audio>", "<mp3>...</mp3>"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thuộc tính controls trong thẻ <audio>/<video> có chức năng gì?", "opts": ["Hiển thị các nút điều khiển như dừng/phát, chỉnh âm lượng", "Tự động phát tệp ngay khi tải trang", "Lặp lại tệp liên tục", "Thay đổi màu sắc giao diện trình phát"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thuộc tính autoplay trong thẻ <video> dùng để làm gì?", "opts": ["Yêu cầu người dùng nhấn nút mới được xem", "Cho phép trình duyệt chạy video ngay khi hình ảnh video hiển thị", "Hiển thị hình ảnh đại diện trước khi phát", "Tự động tải video về máy người dùng"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thuộc tính poster trong thẻ <video> có vai trò gì?", "opts": ["Cung cấp đường dẫn đến ảnh hiển thị khi video chưa chạy", "Tạo đoạn giới thiệu ngắn trước video chính", "Chèn phụ đề tiếng Việt", "Giới hạn độ tuổi người xem"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Khung nội tuyến (Inline Frame) được tạo bởi thẻ <iframe> có ý nghĩa gì?", "opts": ["Khung viền trang trí cho đoạn văn bản", "Cửa sổ nhập dữ liệu từ người dùng", "Khung nhìn chứa tài nguyên web khác trong trang web hiện tại", "Thẻ bảo mật thông tin website"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Định dạng video nào được hỗ trợ phổ biến nhất trên hầu hết các trình duyệt?", "opts": ["avi", "flv", "mp4", "wmv"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Vì sao khi chèn ảnh nên ưu tiên đường dẫn tương đối (Relative Path)?", "opts": ["Ảnh có độ phân giải cao hơn", "Bắt buộc đi kèm thuộc tính alt", "Tránh lỗi khi ảnh trên mạng bị thay đổi hoặc website chuyển máy chủ", "Không tốn bộ nhớ đệm của trình duyệt"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Tệp âm thanh có nhiều định dạng (.mp3, .ogg), nên dùng thẻ nào bên trong <audio> để trình duyệt tự chọn tệp phù hợp?", "opts": ["<link>", "<media>", "<source>", "<file>"], "a": 2}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Đặc điểm hiển thị của ảnh chèn bằng <img> vào giữa một đoạn văn bản là gì?", "opts": ["Ảnh được chèn ngay trong dòng văn bản mà không ngắt dòng", "Trình duyệt luôn xuống dòng trước và sau ảnh", "Ảnh tự làm mờ chữ xung quanh", "Văn bản tự bao quanh ảnh theo hình tròn"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Đặt width=\"60%\" cho <iframe> mang lại lợi ích gì so với px?", "opts": ["Màu sắc rực rỡ hơn", "Khung tự co giãn theo tỉ lệ độ rộng cửa sổ trình duyệt", "Ngăn người dùng nhấn liên kết trong khung", "Bảo mật mã nguồn trang nhúng"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Vì sao <iframe> thường dùng để nhúng Google Maps hoặc video YouTube?", "opts": ["Hiển thị nội dung từ nền tảng khác mà người dùng không rời trang hiện tại", "Là cách duy nhất hiển thị ảnh", "Website không bao giờ bị quá tải", "Tự dịch tiếng Anh sang tiếng Việt"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Thẻ <video> có autoplay nhưng không có muted, một số trình duyệt không tự phát. Nguyên nhân chính?", "opts": ["Video dung lượng quá lớn", "Chính sách bảo vệ trải nghiệm người dùng, tránh gây tiếng ồn đột ngột", "Không nhận diện được định dạng .mp4", "Thẻ <video> bắt buộc đi kèm thẻ <img>"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Nhận định đúng về mối quan hệ giữa thẻ <a> và <iframe> qua thuộc tính target?", "opts": ["target dùng để xóa khung <iframe>", "target của <a> chỉ định tài nguyên liên kết hiển thị bên trong <iframe>", "target giúp tăng tốc độ tải cho <a>", "target không có tác dụng với <iframe>"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Khi chèn ảnh bằng <img>, nếu chỉ lập một trong hai thuộc tính (chỉ width hoặc chỉ height), trình duyệt xử lý thế nào?", "opts": ["Chiều còn lại tự tính theo đúng tỉ lệ ảnh gốc", "Chiều còn lại mặc định 100 pixel", "Ảnh bị bóp méo hoàn toàn", "Trình duyệt báo lỗi, không hiển thị ảnh"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Chèn video intro.mp4 trong thư mục videos, có bảng điều khiển và tự phát. Đoạn mã đúng?", "opts": ["<video src=\"videos/intro.mp4\" controls></video>", "<video src=\"videos/intro.mp4\" controls autoplay></video>", "<video link=\"videos/intro.mp4\" controls autoplay>", "<video src=\"intro.mp4\" controls poster=\"videos\">"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Chèn ảnh logo.png từ thư mục images, khi lỗi hiện chữ \"Logo công ty\", viết:", "opts": ["<img src=\"images/logo.png\" alt=\"Logo công ty\">", "<img src=\"logo.png\" title=\"Logo công ty\">", "<img href=\"images/logo.png\" alt=\"Logo công ty\">", "<img src=\"images/logo.png\" text=\"Logo công ty\">"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Nhúng trang thoitiet.vn vào khung nhỏ kích thước ngang 400, cao 300. Đoạn mã phù hợp?", "opts": ["<iframe link=\"https://thoitiet.vn\" width=\"400\" height=\"300\">", "<iframe src=\"https://thoitiet.vn\" width=\"400\" height=\"300\"></iframe>", "<iframe src=\"https://thoitiet.vn\" size=\"400x300\"></iframe>", "<img src=\"https://thoitiet.vn\" width=\"400\" height=\"300\">"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Tệp nhac_nen.mp3: người dùng nghe và chỉnh âm lượng nhưng không tự động phát. Mã HTML?", "opts": ["<audio src=\"nhac_nen.mp3\" controls></audio>", "<audio src=\"nhac_nen.mp3\" autoplay></audio>", "<audio src=\"nhac_nen.mp3\" controls autoplay></audio>", "<audio src=\"nhac_nen.mp3\"></audio>"], "a": 0}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Ảnh sanpham.jpg gốc 800x600, hiển thị chiều rộng 400 pixel mà giữ đúng tỉ lệ. Viết:", "opts": ["<img src=\"sanpham.jpg\" width=\"400\" height=\"600\">", "<img src=\"sanpham.jpg\" width=\"400\">", "<img src=\"sanpham.jpg\" width=\"50%\">", "<img src=\"sanpham.jpg\" height=\"400\">"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "Trang web chứa hàng trăm ảnh sản phẩm chất lượng cao, rủi ro lớn nhất nếu không tối ưu dung lượng ảnh?", "opts": ["Ảnh bị biến đổi màu sang đen trắng", "Tốc độ tải trang cực chậm, gây khó khăn cho người dùng mạng yếu", "Trình duyệt tự xóa thẻ <img>", "Ảnh tự chuyển thành tệp .mp3"], "a": 1}, {"tag": "ĐA PHƯƠNG TIỆN", "q": "So sánh <video> lưu trên máy chủ cá nhân với <iframe> nhúng từ YouTube, cách (2) có ưu điểm vượt trội nào?", "opts": ["Giảm tải băng thông và dung lượng lưu trữ cho máy chủ website của mình", "Video sắc nét hơn gấp 10 lần", "Video tự dịch sang mọi ngôn ngữ", "Loại bỏ nhu cầu kết nối Internet"], "a": 0}];
+const tfData = [{"tag": "ĐA PHƯƠNG TIỆN", "stem": "Chèn ảnh và tối ưu hiển thị: một học sinh lớp 12 thực hành tạo trang web bán hàng, chèn ảnh sản phẩm vào trang.", "items": [{"t": "Thuộc tính alt giúp trang web thân thiện hơn với người khiếm thị (dùng trình đọc màn hình).", "a": true, "note": "alt là văn bản thay thế, trình đọc màn hình đọc được."}, {"t": "Ảnh phone.jpg nằm trong thư mục images, viết src=\"phone.jpg\" là đúng quy tắc đường dẫn tương đối.", "a": false, "note": "Phải viết src=\"images/phone.jpg\"."}, {"t": "Đặt width=\"200\" height=\"100\" cho một tấm ảnh vuông, ảnh hiển thị sẽ bị méo.", "a": true, "note": "Tỉ lệ khác ảnh gốc nên ảnh bị méo."}, {"t": "Thẻ <img> bắt buộc phải có thẻ đóng </img> thì Chrome mới hiển thị được ảnh.", "a": false, "note": "<img> là thẻ đơn, không có thẻ đóng."}]}, {"tag": "ĐA PHƯƠNG TIỆN", "stem": "Nhúng âm thanh và video: học sinh chèn bài hát \"Quốc ca\" và một đoạn phim tư liệu vào trang web.", "items": [{"t": "Thẻ <audio> không hỗ trợ các thuộc tính width và height như thẻ <video>.", "a": true, "note": "<audio> không có vùng hiển thị hình ảnh."}, {"t": "controls là thuộc tính kiểu boolean, không cần gán giá trị vẫn hiển thị bảng điều khiển.", "a": true, "note": "Chỉ cần viết controls."}, {"t": "Dùng thẻ <source> giúp website tương thích cao hơn với nhiều trình duyệt.", "a": true, "note": "Trình duyệt tự chọn tệp/định dạng phù hợp."}, {"t": "Video đã đặt autoplay chắc chắn sẽ phát âm thanh lớn ngay khi mở trang.", "a": false, "note": "Nhiều trình duyệt chặn tự phát tiếng nếu không có muted."}]}, {"tag": "ĐA PHƯƠNG TIỆN", "stem": "Sử dụng khung nội tuyến iframe: An muốn nhúng website của trường vào trang cá nhân bằng <iframe>.", "items": [{"t": "<iframe> viết tắt của Inline Frame, nghĩa là khung nội tuyến.", "a": true, "note": "Đúng nghĩa của thuật ngữ."}, {"t": "<iframe> chỉ nhúng được các trang web khác, hoàn toàn không nhúng được tệp video.", "a": false, "note": "<iframe> nhúng được cả video (ví dụ YouTube)."}, {"t": "Để liên kết từ <a> mở nội dung trong <iframe>, giá trị target phải trùng với thuộc tính id của <iframe>.", "a": false, "note": "target phải trùng với thuộc tính name của <iframe>."}, {"t": "Nhúng quá nhiều <iframe> từ nguồn không tin cậy có thể gây rủi ro an toàn thông tin.", "a": true, "note": "Nội dung từ nguồn lạ có thể độc hại."}]}, {"tag": "ĐA PHƯƠNG TIỆN", "stem": "Các định dạng tệp đa phương tiện: xét tính tương thích của các định dạng tệp trên web.", "items": [{"t": "PNG, JPEG và GIF là các định dạng ảnh phổ biến được hầu hết trình duyệt hỗ trợ.", "a": true, "note": "Đúng."}, {"t": "MP4 là định dạng video chạy trực tiếp trên hầu hết trình duyệt hiện nay mà không cần phần mềm hỗ trợ.", "a": true, "note": "Đúng."}, {"t": "Tệp ảnh *.bmp hoặc *.tiff nên được chuyển sang định dạng web (như *.webp) trước khi chèn để tối ưu dung lượng.", "a": true, "note": "BMP/TIFF dung lượng lớn."}, {"t": "Trình duyệt hiện đại chỉ đọc được .mp3, hoàn toàn không hỗ trợ *.wav hay *.ogg.", "a": false, "note": "Trình duyệt hiện đại hỗ trợ cả .wav và .ogg."}]}, {"tag": "ĐA PHƯƠNG TIỆN", "stem": "Cấu trúc và quy tắc thiết kế tổng thể: bài thực hành tổng hợp chèn đa phương tiện.", "items": [{"t": "Để tạo danh sách các bài hát, nên dùng thẻ <iframe> cho từng bài để trang chuyên nghiệp nhất.", "a": false, "note": "Bài hát dùng <audio>, không dùng <iframe> cho từng bài."}, {"t": "Thiết lập kích thước ảnh bằng % luôn cho kết quả sắc nét hơn so với px.", "a": false, "note": "% chỉ là kích thước tương đối, không ảnh hưởng độ sắc nét."}, {"t": "Thứ tự xuất hiện của <video>, <audio> trong mã nguồn HTML quyết định thứ tự hiển thị trên trình duyệt.", "a": true, "note": "Các thẻ hiển thị theo thứ tự trong mã nguồn."}, {"t": "Video YouTube nhúng bằng <iframe> sẽ tự động được lưu vào bộ nhớ máy người xem mãi mãi.", "a": false, "note": "Chỉ phát trực tuyến, không lưu mãi mãi."}]}];
+
+const letters = ['A','B','C','D'];
+const tfLetters = ['a','b','c','d'];
+const totalPoints = mcqData.length + tfData.length;   // mỗi câu Đúng–Sai tối đa 1 điểm (0,25 điểm / ý)
+let answeredPts = 0, scorePts = 0;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(x){ return (Math.round(x*100)/100).toString().replace('.',','); }
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (answeredPts/totalPoints*100)+'%';
+  document.getElementById('scoreChip').textContent = fmt(scorePts) + ' / ' + fmt(answeredPts);
+  const box = document.getElementById('finalScore');
+  if (Math.abs(answeredPts-totalPoints) < 1e-9) {
+    box.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(scorePts/totalPoints*100) + '% (' + fmt(scorePts) + '/' + totalPoints + ')';
+  } else box.classList.remove('show');
+}
+
+/* ---------- Trắc nghiệm ---------- */
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(item.tag)}</span>${esc(item.q)}</p><div class="options"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((t, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${esc(t)}</span>`;
+      btn.addEventListener('click', () => handleMCQ(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQ(qi, chosen, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = '1';
+  const item = mcqData[qi];
+  optsDiv.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) { b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="mark">✓ Đúng</span>'); }
+    else if (i === chosen) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend','<span class="mark">✗</span>'); }
+  });
+  answeredPts++;
+  if (chosen === item.a) scorePts++;
+  updateProgress();
+}
+
+/* ---------- Đúng – Sai ---------- */
+function renderTF() {
+  const container = document.getElementById('tfContainer');
+  tfData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span><span class="qtag">${esc(q.tag)}</span>Chọn Đúng hoặc Sai cho mỗi ý.</p>
+      <div class="tf-passage">${esc(q.stem)}</div><div class="tf-list"></div>
+      <div class="tf-group-footer"><span class="tf-hint">Chọn đủ 4 ý rồi bấm “Chấm câu này”</span><button class="tf-check-btn" disabled>Chấm câu này</button></div>`;
+    container.appendChild(card);
+    const list = card.querySelector('.tf-list');
+    const picks = [null,null,null,null];
+    const checkBtn = card.querySelector('.tf-check-btn');
+    const hint = card.querySelector('.tf-hint');
+    q.items.forEach((it, ii) => {
+      const row = document.createElement('div');
+      row.className = 'tf-item';
+      row.innerHTML = `<span class="tf-letter">${tfLetters[ii]})</span><div class="tf-wrap"><div class="tf-text">${esc(it.t)}</div></div>
+        <div class="tf-btns"><button class="tf-btn" data-v="1">Đúng</button><button class="tf-btn" data-v="0">Sai</button></div>`;
+      list.appendChild(row);
+      row.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+        if (card.dataset.graded) return;
+        picks[ii] = b.dataset.v === '1';
+        row.querySelectorAll('.tf-btn').forEach(x => x.classList.toggle('picked', x === b));
+        checkBtn.disabled = picks.some(p => p === null);
+      }));
+    });
+    checkBtn.addEventListener('click', () => {
+      if (card.dataset.graded || picks.some(p => p === null)) return;
+      card.dataset.graded = '1';
+      let right = 0;
+      list.querySelectorAll('.tf-item').forEach((row, ii) => {
+        const it = q.items[ii], ok = picks[ii] === it.a;
+        if (ok) right++;
+        row.classList.add(ok ? 'graded-right' : 'graded-wrong');
+        row.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true; b.classList.remove('picked');
+          const v = b.dataset.v === '1';
+          if (v === picks[ii]) b.classList.add(ok ? 'final-correct' : 'final-wrong');
+          else if (v === it.a) b.classList.add('final-missed');
+        });
+        if (it.note) row.querySelector('.tf-wrap').insertAdjacentHTML('beforeend', `<div class="item-note">${esc(it.note)}</div>`);
+      });
+      checkBtn.style.display = 'none';
+      hint.className = 'tf-group-result';
+      hint.textContent = 'Đúng ' + right + '/4 ý';
+      answeredPts++;
+      scorePts += right/4;
+      updateProgress();
+    });
+  });
+}
+
+/* ---------- Trộn ---------- */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const tfOriginal = JSON.parse(JSON.stringify(tfData));
+const shuffleState = { mcq:{questions:false,answers:false}, tf:{questions:false,answers:false} };
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correct = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = item.opts.indexOf(correct);
+  });
+}
+function shuffleTFItems() { tfData.forEach(q => shuffleArr(q.items)); }
+
+function applyShuffle(kind, mode) {
+  const data = kind === 'mcq' ? mcqData : tfData;
+  const orig = kind === 'mcq' ? mcqOriginal : tfOriginal;
+  const st = shuffleState[kind];
+  if (mode === 'reset') {
+    data.length = 0;
+    JSON.parse(JSON.stringify(orig)).forEach(x => data.push(x));
+    st.questions = st.answers = false;
+    return;
+  }
+  if (mode === 'questions' || mode === 'both') { shuffleArr(data); st.questions = true; }
+  if (mode === 'answers' || mode === 'both') { kind === 'mcq' ? shuffleMCQOptions() : shuffleTFItems(); st.answers = true; }
+}
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers) parts.push(kind === 'mcq' ? 'thứ tự đáp án A–D' : 'thứ tự các ý a–d');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+/* đơn giản & chắc chắn: mỗi lần trộn/làm lại, tính điểm lại từ DOM của cả hai phần */
+function recomputeScore() {
+  answeredPts = 0; scorePts = 0;
+  document.querySelectorAll('#mcqContainer .options').forEach(o => {
+    if (o.dataset.answered) { answeredPts++; if (o.querySelector('.opt.wrong') === null) scorePts++; }
+  });
+  document.querySelectorAll('#tfContainer .card').forEach(card => {
+    if (card.dataset.graded) { answeredPts++; scorePts += card.querySelectorAll('.tf-item.graded-right').length / 4; }
+  });
+}
+
+function doShuffle(kind, mode) {
+  applyShuffle(kind, mode);
+  const box = document.getElementById(kind + 'Container');
+  box.innerHTML = '';
+  kind === 'mcq' ? renderMCQ() : renderTF();
+  recomputeScore();
+  updateProgress();
+  document.getElementById(kind + 'Status').innerHTML = describeState(kind);
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle(btn.dataset.kind, btn.dataset.mode));
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('mcqContainer').innerHTML = '';
+  document.getElementById('tfContainer').innerHTML = '';
+  answeredPts = 0; scorePts = 0;
+  renderMCQ(); renderTF();
+  updateProgress();
+});
+
+/* Đáp án đúng trong đề gốc gần như luôn ở vị trí A -> trộn vị trí A–D ngay khi mở bài */
+applyShuffle('mcq', 'answers');
+renderMCQ();
+renderTF();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+document.getElementById('tfStatus').innerHTML = describeState('tf');
+</script>
+
+</body>
+</html>

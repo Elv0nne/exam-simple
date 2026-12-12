@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDQP&amp;AN — Ôn tập K12-GK1</title>
+<style>
+  :root {
+    --paper: #EDE7D9;
+    --ink: #2B2620;
+    --ink-soft: #6B6355;
+    --line: #C9BFA8;
+    --stamp: #8A2E2E;
+    --stamp-soft: #A8433A;
+    --correct: #3E5C3E;
+    --correct-bg: #DFE8D8;
+    --wrong: #8A2E2E;
+    --wrong-bg: #F1DEDA;
+    --card: #F5F1E6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+
+  header {
+    padding: 40px 24px 28px;
+    border-bottom: 3px double var(--ink);
+    text-align: center;
+    position: relative;
+  }
+
+  header .kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--stamp);
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  header h1 {
+    font-size: 1.65rem;
+    margin: 10px 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--stamp);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .score-chip {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-title {
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .section-title .letter {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--stamp);
+    line-height: 1;
+  }
+
+  .section-title .txt {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .section-title .hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .qnum {
+    font-weight: 700;
+    color: var(--stamp);
+    margin-right: 4px;
+  }
+
+  .qtag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--stamp);
+    border: 1px solid var(--stamp);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  .qtext {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    font-size: 0.94rem;
+    text-align: left;
+    color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .opt:hover {
+    background: rgba(255,255,255,0.6);
+  }
+
+  .opt .lbl {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .opt.disabled {
+    cursor: default;
+  }
+
+  .opt .mark {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .opt.correct .mark { color: var(--correct); }
+  .opt.wrong .mark { color: var(--wrong); }
+
+  /* True/False block */
+  .tf-passage {
+    background: rgba(0,0,0,0.03);
+    border-left: 3px solid var(--stamp);
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    white-space: pre-line;
+    font-style: italic;
+  }
+
+  .tf-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--line);
+    transition: background 0.2s ease;
+  }
+  .tf-item:last-child { border-bottom: none; }
+
+  .tf-letter {
+    font-weight: 700;
+    color: var(--stamp-soft);
+    min-width: 18px;
+  }
+
+  .tf-text {
+    flex: 1;
+    font-size: 0.94rem;
+  }
+
+  .tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tf-btn {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.35);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tf-btn:hover {
+    background: rgba(255,255,255,0.7);
+  }
+
+  /* selected before grading */
+  .tf-btn.picked {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* after grading */
+  .tf-item.graded-right {
+    background: var(--correct-bg);
+    border-radius: 3px;
+  }
+  .tf-item.graded-wrong {
+    background: var(--wrong-bg);
+    border-radius: 3px;
+  }
+
+  .tf-btn.final-correct {
+    background: var(--correct);
+    color: #fff;
+    border-color: var(--correct);
+  }
+  .tf-btn.final-wrong {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .tf-btn.final-missed {
+    outline: 2px solid var(--correct);
+    outline-offset: 1px;
+  }
+  .tf-btn[disabled] {
+    cursor: default;
+  }
+
+  .tf-group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .tf-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+  .tf-check-btn:hover { background: var(--stamp-soft); }
+  .tf-check-btn:disabled {
+    background: var(--line);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .tf-group-result {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+
+  .explain {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 6px 10px 2px;
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  footer {
+    max-width: 720px;
+    margin: 40px auto 0;
+    padding: 20px 18px 0;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .reset-btn:hover { background: var(--stamp); }
+
+  .final-score {
+    margin-top: 30px;
+    text-align: center;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    background: var(--card);
+    display: none;
+  }
+  .final-score.show { display: block; }
+  .final-score .big {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--stamp);
+  }
+  .final-score .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* ===== Thanh công cụ trộn ===== */
+  .shuffle-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.03);
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+  }
+  .shuffle-bar .sb-label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-right: auto;
+  }
+  .sb-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sb-btn.primary {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .sb-btn.primary:hover {
+    background: var(--stamp-soft);
+    border-color: var(--stamp-soft);
+  }
+  .sb-btn.ghost {
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .sb-btn.ghost:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .sb-status {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .sb-status b { color: var(--stamp); }
+</style>
+  <link rel="stylesheet" href="./exam-azota.css" />
+  <script src="./exam-bridge.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">ÔN TẬP K12 · GIỮA KÌ 1</div>
+  <h1>GDQP&amp;AN</h1>
+  <p class="sub">Tìm và giữ phương hướng — 120 câu trắc nghiệm chọn đáp án</p>
+</header>
+
+<div class="progress-bar">
+  <span>Tiến độ</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="score-chip" id="scoreChip">0 / 0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="section-title">
+    <span class="letter">A.</span>
+    <span class="txt">Trắc nghiệm (chọn 1 đáp án)</span>
+  </div>
+
+  <div class="shuffle-bar" id="mcqBar">
+    <span class="sb-label">Trộn câu hỏi / đáp án (đáp án đã tự trộn khi mở bài)</span>
+    <button class="sb-btn primary" data-shuffle="mcq" data-mode="both">🔀 Trộn tất cả</button>
+    <button class="sb-btn" data-shuffle="mcq" data-mode="questions">Trộn câu hỏi</button>
+    <button class="sb-btn" data-shuffle="mcq" data-mode="answers">Trộn đáp án</button>
+    <button class="sb-btn ghost" data-shuffle="mcq" data-mode="reset">Thứ tự gốc</button>
+    <span class="sb-status" id="mcqStatus"></span>
+  </div>
+
+  <div id="mcqContainer"></div>
+
+  <div class="final-score" id="finalScore">
+    <div class="big" id="finalPct">0%</div>
+    <div class="lbl">Kết quả toàn bài</div>
+  </div>
+
+  <footer>
+    <button class="reset-btn" id="resetBtn">Làm lại từ đầu</button>
+  </footer>
+
+</div>
+
+<script>
+const mcqData = [
+{q:"Tìm phương hướng giúp con người", opts:["xác định khoảng cách giữa hai địa điểm.","xác định hướng cần đi trong những điều kiện khác nhau.","xác định độ cao của địa hình.","xác định tốc độ di chuyển."], a:1},
+{q:"Trong hoạt động quân sự, tìm phương hướng giúp người chiến sĩ xác định", opts:["vị trí chiến đấu, địa hình tác chiến, hướng địch và đường cơ động.","chỉ vị trí đóng quân.","chỉ hướng di chuyển.","chỉ khoảng cách đến mục tiêu."], a:0},
+{q:"Phương tiện chuyên dụng dùng để xác định phương hướng là", opts:["kính thiên văn.","địa bàn.","nhiệt kế.","ống nhòm."], a:1},
+{q:"Trước khi sử dụng địa bàn cần kiểm tra", opts:["độ sáng của mặt số.","độ nhạy của kim nam châm.","độ dài của kim.","màu sắc của vỏ địa bàn."], a:1},
+{q:"Khi kiểm tra độ nhạy của kim nam châm, nếu kim trở về vị trí ban đầu sau khi bỏ miếng kim loại ra thì", opts:["kim có độ nhạy tốt.","kim bị hỏng.","mặt số bị lệch.","địa bàn không sử dụng được."], a:0},
+{q:"Khi sử dụng địa bàn, cần đặt địa bàn", opts:["trên mặt phẳng bằng.","nghiêng 45°.","theo phương thẳng đứng.","sát mặt đất bất kể địa hình."], a:0},
+{q:"Đầu bắc của kim nam châm trên địa bàn được dùng để xác định", opts:["hướng nam.","hướng bắc.","hướng đông.","hướng tây."], a:1},
+{q:"Khi biết hướng bắc, có thể xác định", opts:["các hướng còn lại.","chỉ hướng nam.","chỉ hướng đông.","chỉ hướng tây."], a:0},
+{q:"Khi không có địa bàn, có thể định hướng bản đồ dựa vào", opts:["địa vật dài thẳng hoặc đường phương hướng giữa hai địa vật.","màu sắc của bản đồ.","kích thước tờ bản đồ.","khung bản đồ."], a:0},
+{q:"Một địa vật dài thẳng có thể dùng để định hướng bản đồ là", opts:["đoạn đường.","đám mây.","đàn chim.","bóng người."], a:0},
+{q:"Khi định hướng bản đồ bằng địa vật dài thẳng, hướng của địa vật trên bản đồ phải", opts:["vuông góc với địa vật ngoài thực địa.","trùng hoặc song song với địa vật ngoài thực địa tùy vị trí đứng.","luôn lệch 45°.","luôn hướng về phía nam."], a:1},
+{q:"Khi định hướng bản đồ bằng hai địa vật, cần chọn hai địa vật", opts:["ở rất xa nhau và khó quan sát.","gần, dễ quan sát và có kí hiệu trên bản đồ.","không xuất hiện trên bản đồ.","có cùng độ cao."], a:1},
+{q:"Khoảng 6 giờ, theo nội dung bài học, Mặt Trời ở", opts:["hướng bắc.","hướng nam.","hướng đông.","hướng tây."], a:2},
+{q:"Khoảng 18 giờ, Mặt Trời ở", opts:["hướng đông.","hướng tây.","hướng bắc.","hướng nam."], a:1},
+{q:"Khi xác định phương hướng bằng gậy và Mặt Trời, điểm bóng ban đầu được kí hiệu là", opts:["A.","T.","Đ.","B."], a:1},
+{q:"Trong phương pháp gậy và Mặt Trời, sau khoảng 15 phút, điểm bóng mới được kí hiệu là", opts:["T.","B.","Đ.","N."], a:2},
+{q:"Trong phương pháp dùng gậy và Mặt Trời, bên T là", opts:["hướng đông.","hướng tây.","hướng nam.","hướng bắc."], a:1},
+{q:"Trong phương pháp dùng gậy và Mặt Trời, bên Đ là", opts:["hướng đông.","hướng tây.","hướng nam.","hướng bắc."], a:0},
+{q:"Trong phương pháp dùng Mặt Trời và đồng hồ, đường phân giác giữa kim chỉ giờ và số 12 cho", opts:["hướng nam.","hướng bắc.","hướng đông.","hướng tây."], a:0},
+{q:"Vào những ngày đầu tháng âm lịch, Mặt Trăng khuyết về", opts:["hướng đông.","hướng tây.","hướng nam.","hướng bắc."], a:0},
+{q:"Vào những ngày cuối tháng âm lịch, Mặt Trăng khuyết về", opts:["hướng đông.","hướng tây.","hướng nam.","hướng bắc."], a:1},
+{q:"Sao Bắc Cực nằm gần", opts:["hướng đông.","hướng tây.","hướng bắc.","hướng nam."], a:2},
+{q:"Muốn tìm sao Bắc Cực, trước tiên có thể tìm", opts:["chòm Đại Hùng tinh và Tiểu Hùng tinh.","sao Kim và sao Hỏa.","Mặt Trăng và sao Kim.","chòm Orion và sao Kim."], a:0},
+{q:"Khi hoàng hôn, sao Kim thường thấy ở", opts:["hướng đông và gọi là sao Mai.","hướng tây và gọi là sao Hôm.","hướng bắc và gọi là sao Bắc.","hướng nam và gọi là sao Nam."], a:1},
+{q:"Khi bình minh, sao Kim thường thấy ở", opts:["hướng đông và gọi là sao Mai.","hướng tây và gọi là sao Hôm.","hướng bắc.","hướng nam."], a:0},
+{q:"Theo bài học, rêu thường mọc nhiều hơn ở hướng nào trên tầng đá độc lập và công trình lâu năm?", opts:["Nam.","Bắc.","Đông.","Tây."], a:1},
+{q:"Ở cây độc lập, tán lá phía nào thường xanh tốt và phát triển nhanh hơn?", opts:["Bắc.","Nam.","Đông.","Tây."], a:1},
+{q:"Hoa hướng dương thường quay về", opts:["hướng đông.","hướng tây.","hướng bắc.","hướng nam."], a:0},
+{q:"Khi gặp vật cản trên đường đi, một trong những phương pháp có thể sử dụng là", opts:["rẽ góc vuông.","đi ngẫu nhiên.","quay vòng liên tục.","bỏ hướng chuẩn."], a:0},
+{q:"Một phương pháp vượt vật cản được nêu trong bài là", opts:["vòng vượt.","chạy thẳng bất kể vật cản.","đổi hướng tùy ý.","bỏ vật chuẩn."], a:0},
+{q:"Tại sao tìm phương hướng có ý nghĩa quan trọng trong hoạt động quân sự?", opts:["Vì giúp xác định vị trí, hướng vận động và thực hiện nhiệm vụ chính xác.","Vì giúp tăng tốc độ chạy.","Vì giúp xác định thời tiết.","Vì giúp xác định sức khỏe."], a:0},
+{q:"Tại sao khi dùng địa bàn phải đặt địa bàn trên mặt phẳng?", opts:["Để thuận lợi cho việc xác định hướng của kim nam châm chính xác.","Để làm địa bàn đẹp hơn.","Để giảm trọng lượng.","Để tránh mất bản đồ."], a:0},
+{q:"Việc kiểm tra độ nhạy của kim nam châm trước khi sử dụng nhằm", opts:["bảo đảm kim phản ứng và trở về vị trí đúng sau tác động.","xác định màu của kim.","xác định kích thước địa bàn.","xác định tuổi của địa bàn."], a:0},
+{q:"Vì sao khi biết hướng bắc có thể xác định các hướng khác?", opts:["Vì các hướng chính có quan hệ cố định với hướng bắc.","Vì hướng bắc luôn là hướng đi.","Vì các hướng đều có cùng góc.","Vì bản đồ chỉ có hướng bắc."], a:0},
+{q:"Khi đứng ngay trên một địa vật dài thẳng, việc định hướng bản đồ yêu cầu hướng địa vật trên bản đồ", opts:["trùng với hướng địa vật ngoài thực địa.","vuông góc với địa vật ngoài thực địa.","lệch 90°.","lệch 180°."], a:0},
+{q:"Khi đứng ngoài địa vật dài thẳng, hướng của địa vật trên bản đồ cần", opts:["song song với hướng của địa vật ngoài thực địa.","vuông góc với địa vật.","lệch 45°.","ngược hoàn toàn."], a:0},
+{q:"Nếu bản đồ bị ngược hướng so với thực địa thì cần", opts:["xoay bản đồ 180°.","gấp bản đồ lại.","đổi địa vật.","bỏ bản đồ."], a:0},
+{q:"Tại sao khi định hướng bản đồ bằng đường phương hướng giữa hai địa vật cần cố định thước với bản đồ?", opts:["Để giữ nguyên quan hệ vị trí giữa hai địa vật khi xoay bản đồ.","Để tránh làm cong thước.","Để tăng độ dài bản đồ.","Để đo độ cao."], a:0},
+{q:"Khoảng 6 giờ Mặt Trời ở phía đông có thể giúp người quan sát", opts:["xác định tương đối hướng đông.","xác định trực tiếp khoảng cách.","xác định độ cao địa hình.","xác định hướng bắc tuyệt đối trong mọi trường hợp."], a:0},
+{q:"Trong phương pháp gậy và Mặt Trời, phải chờ khoảng 15 phút vì", opts:["bóng của gậy thay đổi vị trí theo chuyển động biểu kiến của Mặt Trời.","gậy cần khô.","mặt đất cần nguội.","đồng hồ cần điều chỉnh."], a:0},
+{q:"Trong phương pháp dùng đồng hồ và Mặt Trời, tại sao phải xác định đường phân giác?", opts:["Vì đường phân giác được dùng để xác định hướng nam theo phương pháp của bài học.","Vì đường phân giác chỉ thời gian.","Vì kim đồng hồ chỉ hướng tây.","Vì số 12 luôn chỉ hướng bắc."], a:0},
+{q:"Điểm khác biệt quan trọng giữa địa bàn và các phương pháp dựa vào tự nhiên là", opts:["địa bàn là phương tiện chuyên dụng, còn các phương pháp tự nhiên mang tính tương đối.","các phương pháp tự nhiên luôn chính xác hơn địa bàn.","địa bàn chỉ dùng ban đêm.","địa bàn chỉ dùng trên biển."], a:0},
+{q:"Tại sao cần kết hợp nhiều phương pháp tìm phương hướng?", opts:["Vì ngoài địa bàn, nhiều dấu hiệu tự nhiên chỉ mang tính tương đối.","Vì mỗi phương pháp đều luôn sai.","Vì không phương pháp nào sử dụng được.","Vì bản đồ không có giá trị."], a:0},
+{q:"Việc sử dụng sao Bắc Cực để tìm hướng dựa trên đặc điểm", opts:["sao có vị trí tương đối ổn định và gần hướng bắc.","sao luôn ở hướng đông.","sao chỉ xuất hiện vào ban ngày.","sao luôn nằm trên đường chân trời."], a:0},
+{q:"Sao Kim có thể hỗ trợ tìm phương hướng vì", opts:["lúc hoàng hôn thường ở phía tây và lúc bình minh thường ở phía đông.","luôn ở hướng bắc.","luôn ở hướng nam.","luôn đứng cố định."], a:0},
+{q:"Tại sao dấu hiệu rêu mốc chỉ nên dùng như một căn cứ hỗ trợ?", opts:["Vì sự phát triển của rêu còn chịu ảnh hưởng của điều kiện môi trường.","Vì rêu không bao giờ mọc ở hướng bắc.","Vì rêu chỉ mọc trên cây.","Vì rêu luôn mọc về phía nam."], a:0},
+{q:"Tại sao không nên xác định phương hướng chỉ bằng một dấu hiệu tự nhiên?", opts:["Vì dấu hiệu tự nhiên có tính tương đối và có thể chịu tác động của môi trường.","Vì dấu hiệu tự nhiên luôn sai.","Vì thực vật không thể quan sát.","Vì động vật không có tập tính."], a:0},
+{q:"Giữ phương hướng khác với tìm phương hướng ở điểm cơ bản nào?", opts:["Tìm phương hướng là xác định hướng; giữ phương hướng là duy trì hướng di chuyển đúng đến nơi cần đến.","Hai khái niệm hoàn toàn giống nhau.","Giữ phương hướng chỉ dùng trong nhà.","Tìm phương hướng chỉ dùng trong quân sự."], a:0},
+{q:"Trước khi di chuyển, cần nắm chắc điểm định đến, cự li và hướng đi từng chặng nhằm", opts:["chủ động kiểm soát quá trình di chuyển.","tăng số lượng vật mang theo.","giảm số lượng vật chuẩn.","không cần sử dụng địa bàn."], a:0},
+{q:"Việc ghi nhớ hoặc đánh dấu các vị trí đã đi qua giúp", opts:["dễ xác định lại tuyến đường khi cần.","làm thay đổi phương hướng.","tăng tốc độ di chuyển.","thay thế hoàn toàn địa bàn."], a:0},
+{q:"Khi đi theo nhóm, bám sát người đi trước giúp", opts:["duy trì tuyến di chuyển và hạn chế bị tách khỏi đội hình.","không cần biết hướng đi.","không cần quan sát địa hình.","thay thế mọi phương pháp định hướng."], a:0},
+{q:"Trong rừng rậm, việc chọn các vật chuẩn như gốc cây, tảng đá để xác định đường thẳng tưởng tượng nhằm", opts:["tạo các mốc trung gian giúp duy trì hướng đi.","xác định thời tiết.","đo chiều cao cây.","xác định tốc độ gió."], a:0},
+{q:"Khi sương mù hoặc ban đêm không nhìn thấy vật chuẩn, địa bàn có tác dụng", opts:["hỗ trợ xác định hướng đi từng chặng nhỏ.","thay thế hoàn toàn bản đồ trong mọi trường hợp.","đo nhiệt độ.","xác định khoảng cách bằng âm thanh."], a:0},
+{q:"Khi gặp vật cản, việc vòng vượt nhằm", opts:["vượt vật cản nhưng vẫn quay trở lại hướng vận động ban đầu.","thay đổi hoàn toàn hướng đi.","bỏ mục tiêu.","đi vòng không cần vật chuẩn."], a:0},
+{q:"Khi bị lạc hướng, việc đầu tiên cần làm là", opts:["bình tĩnh và xác định lại vị trí bắt đầu bị lạc.","chạy thật nhanh.","đổi hướng liên tục.","bỏ lại trang bị."], a:0},
+{q:"Tại sao cần nhớ lại đặc điểm địa hình, địa vật khi bị lạc?", opts:["Vì giúp xác định lại tuyến đường và vị trí tương đối đã đi qua.","Vì giúp dự đoán thời tiết.","Vì giúp tăng tốc độ.","Vì giúp xác định tuổi địa vật."], a:0},
+{q:"Nếu bị lạc trong rừng ban ngày, có thể kết hợp các dấu hiệu nào?", opts:["Mặt Trời, hướng gió, cây độc lập, đường mòn, dòng suối.","Chỉ tiếng động.","Chỉ sao Bắc Cực.","Chỉ ánh sáng nhân tạo."], a:0},
+{q:"Nếu bị lạc trong rừng ban đêm, có thể dựa vào", opts:["Mặt Trăng, sao, ánh sáng và tiếng động.","chỉ Mặt Trời.","chỉ bóng cây.","chỉ hoa hướng dương."], a:0},
+{q:"Rẽ góc vuông sang phải so với hướng vận động nghĩa là", opts:["cộng 90° vào góc đang vận động.","trừ 90° vào góc đang vận động.","cộng 180°.","trừ 180°."], a:0},
+{q:"Rẽ góc vuông sang trái khi góc đang vận động lớn hơn 90° thì", opts:["lấy góc đang vận động trừ 90°.","cộng 90°.","cộng 180°.","trừ 270°."], a:0},
+{q:"Một học sinh có địa bàn nhưng đặt địa bàn nghiêng trên mặt đất. Cách xử lí đúng là", opts:["đặt lại địa bàn trên mặt phẳng bằng rồi tiến hành xác định hướng.","tiếp tục sử dụng vì độ nghiêng không ảnh hưởng.","xoay bản đồ trước.","bỏ địa bàn."], a:0},
+{q:"Kim nam châm bị lệch và không trở về vị trí ban đầu sau khi bỏ vật kim loại. Học sinh nên", opts:["kiểm tra lại địa bàn vì độ nhạy của kim không bảo đảm.","tiếp tục sử dụng ngay.","lấy hướng theo màu vỏ địa bàn.","thay bằng đồng hồ."], a:0},
+{q:"Một nhóm đứng trên một con đường thẳng được thể hiện rõ trên bản đồ. Cách định hướng bản đồ phù hợp là", opts:["dùng chính đoạn đường đó làm địa vật dài thẳng để xoay bản đồ.","dựa vào màu giấy.","đặt bản đồ tùy ý.","xoay bản đồ 90° trước."], a:0},
+{q:"Nhóm học sinh đứng ngoài con đường và muốn định hướng bản đồ. Đoạn đường trên bản đồ nên được điều chỉnh", opts:["song song với hướng đoạn đường ngoài thực địa.","vuông góc với đoạn đường.","lệch 45°.","trùng với hướng nam."], a:0},
+{q:"Bản đồ sau khi định hướng có các địa vật trên bản đồ ngược với thực địa. Cách xử lí phù hợp là", opts:["xoay bản đồ 180° rồi đối chiếu lại.","xoay 45°.","xoay 90°.","bỏ bản đồ."], a:0},
+{q:"Lúc khoảng 6 giờ sáng, một học sinh đứng ngoài trời không có địa bàn. Dấu hiệu thuận lợi nhất để xác định sơ bộ hướng đông là", opts:["vị trí Mặt Trời mọc.","vị trí sao Bắc Cực.","rêu trên đá.","hướng dòng sông."], a:0},
+{q:"Khoảng 18 giờ, học sinh cần xác định sơ bộ hướng tây. Dấu hiệu phù hợp nhất là", opts:["Mặt Trời lặn.","sao Bắc Cực.","Mặt Trăng đầu tháng.","rêu trên thân cây."], a:0},
+{q:"Một học sinh đánh dấu T tại đỉnh bóng ban đầu của gậy. Sau 15 phút đánh dấu Đ. Nếu nối TĐ thì", opts:["T chỉ tây, Đ chỉ đông.","T chỉ đông, Đ chỉ tây.","T chỉ bắc, Đ chỉ nam.","T chỉ nam, Đ chỉ bắc."], a:0},
+{q:"Một người quan sát Mặt Trăng vào đầu tháng âm lịch và thấy phần khuyết hướng đông. Theo bài học, người đó có thể suy ra", opts:["đây là dấu hiệu phù hợp với trăng đầu tháng.","đây chắc chắn là trăng cuối tháng.","Mặt Trăng luôn chỉ hướng bắc.","Mặt Trăng không thể dùng để định hướng."], a:0},
+{q:"Một học sinh muốn xác định hướng bắc vào ban đêm bằng sao. Trình tự phù hợp là", opts:["tìm chòm Đại Hùng/Tiểu Hùng → xác định sao Bắc Cực → kéo đường xuống chân trời.","tìm sao Kim → xác định hướng nam.","tìm Mặt Trời → xác định hướng bắc.","tìm sao bất kỳ → lấy hướng đó làm bắc."], a:0},
+{q:"Lúc hoàng hôn, học sinh nhìn thấy sao Kim ở phía tây. Theo bài học, sao Kim lúc này còn được gọi là", opts:["sao Mai.","sao Hôm.","sao Bắc Cực.","sao Hỏa."], a:1},
+{q:"Một người thấy sao Kim vào lúc bình minh ở phía đông. Kết luận phù hợp là", opts:["đó là sao Mai.","đó là sao Hôm.","đó là sao Bắc Cực.","đó là sao Nam."], a:0},
+{q:"Một nhóm học sinh quan sát một công trình lâu năm, thấy rêu tập trung nhiều ở một phía. Theo bài học, dấu hiệu này có thể dùng", opts:["như một căn cứ tương đối để hỗ trợ định hướng.","như căn cứ tuyệt đối.","thay thế địa bàn trong mọi trường hợp.","để xác định khoảng cách."], a:0},
+{q:"Một cây độc lập có tán phía nam xanh tốt hơn. Theo nội dung bài học, dấu hiệu này gợi ý phía đó có thể là", opts:["phía nam.","phía bắc.","phía đông.","phía tây."], a:0},
+{q:"Một gốc cây bị cưa có vòng tuổi phía nam rộng hơn phía bắc. Dấu hiệu này có thể hỗ trợ xác định", opts:["hướng nam.","hướng bắc.","hướng đông.","hướng tây."], a:0},
+{q:"Học sinh quan sát thấy hoa hướng dương quay về một phía. Theo bài học, phía đó thường được dùng để nhận biết", opts:["hướng đông.","hướng tây.","hướng bắc.","hướng nam."], a:0},
+{q:"Một học sinh sử dụng tập tính của kiến để hỗ trợ định hướng. Theo bài học, cửa tổ thường quay về", opts:["hướng nam.","hướng bắc.","hướng đông.","hướng tây."], a:0},
+{q:"Một nhóm đi trong rừng có nhiều vật chuẩn nhưng khoảng cách giữa chúng khá xa. Cách giữ hướng phù hợp là", opts:["xác định đường thẳng tưởng tượng qua các vật chuẩn liên tiếp.","đi theo cảm giác.","thay đổi hướng liên tục.","chỉ nhìn người cuối đoàn."], a:0},
+{q:"Một nhóm di chuyển ban đêm, sương mù dày, không nhìn thấy vật chuẩn. Nếu có địa bàn, nên", opts:["dùng địa bàn xác định hướng và chia đường đi thành các chặng nhỏ.","chạy thẳng theo cảm giác.","bỏ hướng chuẩn.","chỉ dựa vào tiếng người."], a:0},
+{q:"Một nhóm đi qua nhiều đoạn đường và dễ bị lạc ở các giao điểm. Biện pháp phù hợp là", opts:["ghi nhớ hoặc đánh dấu các vị trí, hướng đã đi qua.","không ghi nhớ để tránh nhầm.","thay đổi hướng tại mỗi giao điểm.","đi theo người cuối đoàn."], a:0},
+{q:"Một đoàn có nhiều người đi trong rừng. Người đi sau không quan sát được vật chuẩn. Cách phù hợp là", opts:["bám sát người đi trước hoặc theo dõi dấu vết, vật đánh dấu.","tự chọn hướng mới.","tách khỏi đoàn.","bỏ nhiệm vụ."], a:0},
+{q:"Một nhóm gặp hồ nước chắn ngang đường. Họ muốn sử dụng phương pháp rẽ góc vuông. Nếu hướng đang vận động là 45° và rẽ trái 90°, hướng mới là", opts:["135°.","315°.","45°.","225°."], a:1},
+{q:"Một người đang vận động theo góc 45° và rẽ phải 90°. Góc mới là", opts:["135°.","315°.","225°.","45°."], a:0},
+{q:"Một người đang vận động theo góc 135° và rẽ trái 90°. Góc mới là", opts:["45°.","225°.","315°.","135°."], a:0},
+{q:"Một người đang vận động theo góc 315° và rẽ phải 90°. Kết quả là", opts:["45°.","225°.","405°.","135°."], a:0},
+{q:"Một người đang vận động theo góc 315° và rẽ trái 90°. Góc mới là", opts:["225°.","45°.","135°.","315°."], a:0},
+{q:"Một người đang vận động theo góc 30° và rẽ trái 90°. Theo quy tắc bài học, góc mới là", opts:["300°.","120°.","60°.","330°."], a:0},
+{q:"Một người đang vận động theo góc 350° và rẽ phải 90°. Sau khi quy đổi về khoảng 0°–360°, góc mới là", opts:["80°.","440°.","260°.","350°."], a:0},
+{q:"Một người đang vận động theo góc 350° và rẽ trái 90°. Góc mới là", opts:["260°.","80°.","440°.","170°."], a:0},
+{q:"Một nhóm đi theo hướng 60° gặp vật cản. Muốn rẽ phải 90° để vượt vật cản, hướng tạm thời là", opts:["150°.","330°.","240°.","60°."], a:0},
+{q:"Một nhóm đang đi theo hướng 120°, gặp vật cản và rẽ trái 90°. Hướng mới là", opts:["30°.","210°.","300°.","120°."], a:0},
+{q:"Một nhóm đang đi hướng 270° và rẽ phải 90°. Hướng mới là", opts:["0°.","180°.","90°.","360°."], a:0},
+{q:"Một nhóm đang đi hướng 270° và rẽ trái 90°. Hướng mới là", opts:["180°.","0°.","90°.","270°."], a:0},
+{q:"Trong phương pháp vòng vượt, vật chuẩn được lựa chọn tốt nhất là", opts:["vật dễ nhận biết nằm phía trước vật cản theo hướng vận động.","vật khó nhìn thấy phía sau.","vật bất kỳ bên trái.","vật không liên quan đến hướng đi."], a:0},
+{q:"Sau khi vòng vượt qua vật cản và đến đúng vật chuẩn đã chọn, cần", opts:["tiếp tục theo hướng vận động cũ.","đổi sang hướng ngược lại.","chọn hướng bất kỳ.","quay về điểm xuất phát."], a:0},
+{q:"Một học sinh bị lạc nhưng nhớ rõ vị trí bắt đầu lạc. Cách xử lí phù hợp là", opts:["quay lại vị trí bắt đầu bị lạc rồi xác định lại hướng.","chạy theo hướng bất kỳ.","đi sâu hơn vào rừng.","bỏ phương tiện định hướng."], a:0},
+{q:"Một người bị lạc tại điểm X nhưng nhận ra con đường cũ ở gần bên. Có thể", opts:["xác định hướng đi tắt đến đường cũ nếu đủ căn cứ định hướng.","đi bất kỳ hướng nào.","luôn quay ngược 180°.","bỏ vật chuẩn."], a:0},
+{q:"Khi muốn giữ phương hướng tốt trước một hành trình nhiều chặng, cần chuẩn bị", opts:["điểm đến, cự li, hướng từng chặng, vật chuẩn và phương tiện định hướng.","chỉ nước uống.","chỉ quần áo.","chỉ đồng hồ."], a:0},
+{q:"Một nhóm có bản đồ nhưng không có địa bàn. Cách phù hợp để định hướng là", opts:["dùng địa vật dài thẳng hoặc đường phương hướng giữa hai địa vật.","bỏ bản đồ.","xoay bản đồ theo cảm giác.","đặt bản đồ theo hướng di chuyển hiện tại."], a:0},
+{q:"Một nhóm có địa bàn và bản đồ nhưng các dấu hiệu tự nhiên mâu thuẫn nhau. Cách xử lí hợp lí nhất là", opts:["ưu tiên phương tiện chuyên dụng và đối chiếu thêm với bản đồ, thực địa.","chọn dấu hiệu dễ nhìn nhất bất kể độ tin cậy.","chỉ dựa vào rêu.","chỉ dựa vào hướng chim bay."], a:0},
+{q:"Một nhóm học sinh xuất phát theo phương vị 45°. Sau đó gặp vật cản và thực hiện lần lượt: rẽ trái 90°, rẽ phải 90°, rẽ phải 90°, rẽ trái 90°. Phương vị cuối cùng là", opts:["45°.","135°.","225°.","315°."], a:0},
+{q:"Một người xuất phát theo phương vị 30°. Người đó lần lượt rẽ trái 90°, phải 90°, phải 90°. Phương vị cuối cùng là", opts:["30°.","120°.","210°.","300°."], a:1},
+{q:"Một người xuất phát theo phương vị 120°. Lần lượt rẽ phải 90°, trái 90°, trái 90°. Phương vị cuối cùng là", opts:["30°.","120°.","210°.","300°."], a:0},
+{q:"Một nhóm xuất phát theo hướng 350°. Thực hiện hai lần rẽ phải 90° liên tiếp. Hướng cuối cùng là", opts:["170°.","80°.","260°.","350°."], a:0},
+{q:"Một nhóm xuất phát theo hướng 20°. Thực hiện ba lần rẽ trái 90°. Hướng cuối cùng là", opts:["290°.","110°.","200°.","20°."], a:1},
+{q:"Một người đang đi theo phương vị 275°. Muốn rẽ trái 90° theo đúng quy tắc, phương vị mới là", opts:["185°.","5°.","365°.","95°."], a:0},
+{q:"Một người đang đi theo phương vị 85°. Rẽ trái 90°. Phương vị mới là", opts:["355°.","175°.","5°.","265°."], a:0},
+{q:"Một người đang đi theo phương vị 5°. Rẽ trái 90°. Theo quy tắc bài học, phương vị mới là", opts:["275°.","95°.","185°.","355°."], a:0},
+{q:"Một người đang đi theo phương vị 275°. Rẽ phải 90°. Phương vị mới là", opts:["5°.","185°.","95°.","365°."], a:0},
+{q:"Một nhóm đi trong rừng ban ngày. Họ có địa bàn nhưng kim nam châm hoạt động không ổn định; đồng thời có Mặt Trời, cây độc lập và đường mòn. Cách xử lí có cơ sở nhất là", opts:["kiểm tra/khắc phục vấn đề của địa bàn, đồng thời đối chiếu với các dấu hiệu tự nhiên và địa hình.","bỏ hoàn toàn địa bàn và chỉ dùng rêu.","chỉ dùng một cây độc lập.","đi theo hướng có ánh sáng mạnh nhất."], a:0},
+{q:"Một nhóm đi ban đêm trong rừng, không nhìn thấy địa vật nhưng có địa bàn và có thể quan sát bầu trời. Phương án định hướng phù hợp nhất là", opts:["kết hợp địa bàn với sao, đồng thời kiểm tra bằng ánh sáng và âm thanh nếu có.","chỉ dựa vào cây cối.","chỉ dựa vào Mặt Trời.","chỉ dựa vào hướng gió."], a:0},
+{q:"Một nhóm đi qua vùng có nhiều vật cản liên tiếp. Họ chọn phương pháp vòng vượt nhưng sau khi vòng qua vật cản đầu tiên lại đổi hướng theo cảm giác. Sai lầm cơ bản là", opts:["không duy trì hướng vận động cũ sau khi đến vật chuẩn đã chọn.","chọn phương pháp vòng vượt.","sử dụng vật chuẩn.","đi qua vật cản."], a:0},
+{q:"Một học sinh dùng rêu trên đá để xác định hướng bắc rồi dùng kết quả đó để xoay bản đồ. Sau đó các địa vật trên bản đồ không khớp với thực địa. Cách đánh giá tốt nhất là", opts:["không nên tuyệt đối hóa dấu hiệu rêu; cần kiểm tra và kết hợp phương pháp khác.","bản đồ chắc chắn sai.","thực địa chắc chắn sai.","rêu luôn chính xác hơn địa bàn."], a:0},
+{q:"Một nhóm có bản đồ và hai địa vật rõ ràng nhưng đứng ngoài đường phương hướng giữa hai địa vật. Để định hướng bản đồ, cạnh thước nối hai địa vật trên bản đồ cần", opts:["song song với đường phương hướng giữa hai địa vật ngoài thực địa.","vuông góc với đường phương hướng.","lệch 90°.","hướng về phía nam."], a:0},
+{q:"Một nhóm đứng ngay trên đường phương hướng giữa hai địa vật. Khi xoay bản đồ, cạnh thước nối hai địa vật trên bản đồ phải", opts:["trùng với đường phương hướng ngoài thực địa.","vuông góc với đường phương hướng.","lệch 45°.","ngược 180°."], a:0},
+{q:"Một người bị lạc trong rừng vào ban ngày. Người đó nhớ đã đi qua một dòng suối nhưng không chắc hướng. Cách tiếp cận phù hợp nhất là", opts:["bình tĩnh xác định lại vị trí, đối chiếu địa hình và kết hợp Mặt Trời, vật chuẩn, đường mòn hoặc dòng suối để xác định hướng.","đi theo dòng suối bất kể hướng.","chạy về phía có ánh sáng mạnh nhất.","đi ngẫu nhiên để tìm đường."], a:0},
+{q:"Một nhóm phải đi nhiều chặng và mỗi chặng có nhiều vật chuẩn. Biện pháp nào có giá trị nhất để hạn chế sai lệch phương hướng tích lũy?", opts:["xác định hướng từng chặng, chọn vật chuẩn trung gian và thường xuyên kiểm tra lại phương hướng.","chỉ xác định hướng một lần lúc xuất phát.","chỉ dựa vào người đi đầu.","chỉ dựa vào cảm giác."], a:0},
+{q:"Một học sinh kết luận: “Vì Mặt Trời mọc ở hướng đông nên chỉ cần nhìn Mặt Trời là có thể xác định mọi hướng trong mọi thời điểm”. Sai sót chính là", opts:["đã tuyệt đối hóa một dấu hiệu tự nhiên và bỏ qua điều kiện, thời điểm cũng như việc kết hợp các phương pháp.","không biết Mặt Trời mọc.","không biết hướng tây.","không biết sử dụng bản đồ."], a:0},
+{q:"Một nhóm có hai kết quả định hướng khác nhau: địa bàn cho một hướng, dấu hiệu thực vật cho hướng khác. Nếu địa bàn đã được kiểm tra độ nhạy và sử dụng đúng kỹ thuật, lựa chọn phù hợp nhất là", opts:["lấy kết quả từ địa bàn làm căn cứ chính, đồng thời kiểm tra lại với bản đồ và thực địa.","chọn thực vật vì dễ quan sát.","lấy trung bình hai hướng.","chọn hướng theo cảm giác."], a:0},
+{q:"Một nhóm học sinh được giao nhiệm vụ đi từ điểm A đến điểm B qua địa hình có rừng, hồ nước và nhiều vật chuẩn. Phương án thể hiện đầy đủ nhất kiến thức Bài 7 là", opts:["xác định hướng và điểm đến bằng phương tiện phù hợp; chuẩn bị cự li, từng chặng và vật chuẩn; thường xuyên kiểm tra hướng; khi gặp vật cản dùng rẽ góc vuông hoặc vòng vượt; nếu lạc thì bình tĩnh xác định lại vị trí và phương hướng.","xác định hướng một lần rồi đi thẳng, không cần kiểm tra.","chỉ dùng Mặt Trời và bỏ qua bản đồ.","khi gặp vật cản thì đổi hướng tùy ý rồi tiếp tục."], a:0}
+];
+
+let totalAnswered = 0;
+let totalCorrect = 0;
+const totalQuestions = mcqData.length;
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = (totalAnswered/totalQuestions*100)+'%';
+  document.getElementById('scoreChip').textContent = totalCorrect + ' / ' + totalAnswered;
+  const finalBox = document.getElementById('finalScore');
+  if (totalAnswered === totalQuestions) {
+    finalBox.classList.add('show');
+    document.getElementById('finalPct').textContent = Math.round(totalCorrect/totalQuestions*100) + '% (' + totalCorrect + '/' + totalQuestions + ')';
+  } else {
+    finalBox.classList.remove('show');
+  }
+}
+
+const letters = ['A','B','C','D'];
+
+function renderMCQ() {
+  const container = document.getElementById('mcqContainer');
+  mcqData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<p class="qtext"><span class="qnum">Câu ${qi+1}.</span>${item.tag ? `<span class="qtag">${item.tag}</span>` : ''}${item.q}</p>
+      <div class="options" id="mcq-opts-${qi}"></div>`;
+    container.appendChild(card);
+    const optsDiv = card.querySelector('.options');
+    item.opts.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="lbl">${letters[oi]}.</span><span>${optText}</span>`;
+      btn.addEventListener('click', () => handleMCQAnswer(qi, oi, optsDiv));
+      optsDiv.appendChild(btn);
+    });
+  });
+}
+
+function handleMCQAnswer(qi, chosenIdx, optsDiv) {
+  if (optsDiv.dataset.answered) return;
+  optsDiv.dataset.answered = "1";
+  const item = mcqData[qi];
+  const allBtns = optsDiv.querySelectorAll('.opt');
+  allBtns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === item.a) {
+      b.classList.add('correct');
+      b.innerHTML += '<span class="mark">✓ Đúng</span>';
+    } else if (i === chosenIdx) {
+      b.classList.add('wrong');
+      b.innerHTML += '<span class="mark">✗</span>';
+    }
+  });
+  optsDiv.dataset.right = (chosenIdx === item.a) ? '1' : '0';
+  totalAnswered++;
+  if (chosenIdx === item.a) totalCorrect++;
+  updateProgress();
+}
+
+function resetAll() {
+  // Làm lại từ đầu: xoá bài làm, giữ nguyên thứ tự đang trộn của mỗi phần
+  totalAnswered = 0;
+  totalCorrect = 0;
+  document.getElementById('mcqContainer').innerHTML = '';
+  renderMCQ();
+  updateProgress();
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+
+/* ===================== TRỘN CÂU HỎI / ĐÁP ÁN =====================
+   - Hai phần (MCQ và Đúng–Sai) trộn ĐỘC LẬP với nhau.
+   - Hoán vị trực tiếp mảng dữ liệu nên logic chấm điểm không đổi.
+   - Trộn xong sẽ làm lại phần đó (xoá bài đã làm của phần ấy).
+================================================================== */
+const mcqOriginal = JSON.parse(JSON.stringify(mcqData));
+const shuffleState = {
+  mcq: { questions: false, answers: false }
+};
+
+// Fisher–Yates
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Trộn 4 đáp án của từng câu, theo dõi lại vị trí đáp án đúng
+function shuffleMCQOptions() {
+  mcqData.forEach(item => {
+    const correctText = item.opts[item.a];
+    const idx = shuffleArr(item.opts.map((_, i) => i));
+    item.opts = idx.map(i => item.opts[i]);
+    item.a = idx.indexOf(item.a);
+    // an toàn: đảm bảo đáp án đúng vẫn khớp nội dung
+    if (item.opts[item.a] !== correctText) {
+      item.a = item.opts.indexOf(correctText);
+    }
+  });
+}
+
+function applyMCQ(mode) {
+  if (mode === 'reset') {
+    mcqData.length = 0;
+    JSON.parse(JSON.stringify(mcqOriginal)).forEach(x => mcqData.push(x));
+    shuffleState.mcq = { questions: false, answers: false };
+  } else {
+    if (mode === 'questions' || mode === 'both') { shuffleArr(mcqData); shuffleState.mcq.questions = true; }
+    if (mode === 'answers'   || mode === 'both') { shuffleMCQOptions(); shuffleState.mcq.answers   = true; }
+  }
+}
+
+function describeState(kind) {
+  const s = shuffleState[kind];
+  if (!s.questions && !s.answers) return 'Đang ở thứ tự gốc.';
+  const parts = [];
+  if (s.questions) parts.push('thứ tự câu');
+  if (s.answers)   parts.push('thứ tự đáp án A–D');
+  return 'Đã trộn: <b>' + parts.join(' + ') + '</b>.';
+}
+
+function doShuffle(kind, mode) {
+  applyMCQ(mode);
+  document.getElementById('mcqContainer').innerHTML = '';
+  renderMCQ();
+
+  totalAnswered = 0;
+  totalCorrect  = 0;
+  updateProgress();
+
+  document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+}
+
+document.querySelectorAll('.shuffle-bar .sb-btn').forEach(btn => {
+  btn.addEventListener('click', () => doShuffle('mcq', btn.dataset.mode));
+});
+
+// Đáp án đúng trong đề gốc gần như luôn ở vị trí A -> trộn vị trí A–D ngay khi mở bài
+applyMCQ('answers');
+renderMCQ();
+updateProgress();
+document.getElementById('mcqStatus').innerHTML = describeState('mcq');
+</script>
+
+</body>
+</html>
