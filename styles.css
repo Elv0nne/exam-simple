@@ -657,11 +657,49 @@ body {
   background: #e6f9ff;
 }
 
+#content button.btn-nopbai {
+  color: #dc2626;
+}
+
+.dropdown-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 155px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dropdown-menu button {
+  width: 100%;
+  text-align: left;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+}
+
+.dropdown-menu button:hover {
+  background: #f0f9ff !important;
+}
+
 .status-readout {
   background: #ffffff;
-  border: 1px solid rgba(4, 101, 139, 0.25);
-  border-radius: 12px;
-  padding: 5px 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
   font-size: 0.84rem;
   font-weight: 700;
   color: #0b649c;
@@ -669,6 +707,7 @@ body {
   align-items: center;
   gap: 10px;
   font-variant-numeric: tabular-nums;
+  box-shadow: rgba(0, 0, 0, 0.12) 0 1px 3px, rgba(0, 0, 0, 0.24) 0 1px 2px;
 }
 
 /* Question Stem Box */
@@ -910,6 +949,142 @@ body {
 
 .bt-slider-center.xemlai {
   background: #c03e07;
+}
+
+.bt-check-ds {
+  background: linear-gradient(135deg, #10b9a0, #0a8f7c);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 7px 15px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 3px 8px rgba(10, 143, 124, 0.28);
+}
+
+.bt-check-ds:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Bottom Mode Tab Bar (nav-pills from RoomLearningModern.css) */
+.mode-nav-pills {
+  margin: 6px auto 2px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mode-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0b649c;
+  background: transparent;
+  border: none;
+  cursor: default;
+  font-family: inherit;
+}
+
+.mode-pill.active {
+  background: linear-gradient(135deg, #afe8ff 0%, #08b6e2 100%);
+  box-shadow: 0 4px 10px rgba(8, 117, 160, 0.4);
+  color: #ffffff;
+}
+
+/* Bootbox-style Thông tin Modal */
+.bootbox-card {
+  background: #ffffff;
+  border-radius: 12px;
+  max-width: 480px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.bootbox-header {
+  background: #28a745;
+  color: #ffffff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.bootbox-body {
+  padding: 16px;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.bb-status-pill {
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #ffffff;
+  background: #dc3545;
+}
+
+.bb-status-pill.done {
+  background: #198754;
+}
+
+.bb-sec-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #aaaaaa;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid #efefef;
+  padding-bottom: 2px;
+  margin: 10px 0 5px;
+}
+
+.bb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.bb-row span.k { color: #999999; }
+.bb-row span.v { font-weight: 700; color: #1e293b; }
+
+.bootbox-footer {
+  padding: 10px 16px;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-bb-ok {
+  background: #28a745;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 /* Question Palette Drawer (#div-left) */

@@ -74,8 +74,15 @@
     <div id="content">
       <div class="content-left">
         <button id="sidebarCollapse" type="button">☰ <span id="totalQBadge">0 Câu hỏi</span></button>
+        <button id="submitExamBtn" class="btn-nopbai" type="button">💾 Nộp bài</button>
         <button id="openInfoBtn" type="button">ⓘ Thông tin</button>
-        <button id="resetExamBtn" type="button">↻ Làm lại ▾</button>
+        <div class="dropdown-wrap">
+          <button id="ddChamDiemBtn" type="button">↻ Làm lại ▾</button>
+          <div id="ddMenu" class="dropdown-menu hidden">
+            <button id="btnLamBaiLai" type="button">📝 Làm bài lại</button>
+            <button id="btnLamBaiMoi" type="button">📝 Làm bài mới</button>
+          </div>
+        </div>
       </div>
       <div class="content-right">
         <button id="soundToggleBtn" type="button">🔊 Âm thanh</button>
@@ -96,7 +103,15 @@
     <div id="div-slider-button">
       <button id="prevQBtn" class="bt-slider" type="button">‹ Câu trước</button>
       <button id="flagQBtn" class="bt-slider-center" type="button">? Xem lại</button>
+      <button id="checkDsBtn" class="bt-check-ds hidden" type="button">✓ Kiểm tra đáp án</button>
       <button id="nextQBtn" class="bt-slider" type="button">Câu 2 ›</button>
+    </div>
+
+    <div class="mode-nav-pills" aria-label="Chế độ học">
+      <span class="mode-pill">💬 Thảo luận</span>
+      <span class="mode-pill">📖 Lý thuyết</span>
+      <span class="mode-pill">📡 Live</span>
+      <span class="mode-pill active">📝 Ôn tập</span>
     </div>
   </section>
 
@@ -115,14 +130,17 @@
     <div id="div-cauhoi"></div>
   </aside>
 
-  <!-- Modal Thông tin -->
+  <!-- Modal Thông tin (Bootbox style) -->
   <div id="infoModalBackdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.05rem;">Thông tin bài làm</h3>
-        <button id="closeInfoModalBtn" class="tvGButton" type="button">✕ Đóng</button>
+    <div class="bootbox-card">
+      <div class="bootbox-header">
+        <span id="infoModalTitle">Thông tin bài làm</span>
+        <button id="closeInfoXBtn" type="button" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">✕</button>
       </div>
-      <div id="infoModalBody"></div>
+      <div id="infoModalBody" class="bootbox-body"></div>
+      <div class="bootbox-footer">
+        <button id="closeInfoModalBtn" class="btn-bb-ok" type="button">Đồng ý</button>
+      </div>
     </div>
   </div>
 </body>

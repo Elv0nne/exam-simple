@@ -340,6 +340,7 @@
     $("flagQBtn").classList.toggle("xemlai", Boolean(state.flagged[idx]));
 
     if (q.kind === "mcq") {
+      $("checkDsBtn").classList.add("hidden");
       $("questionBox").innerHTML = `<b class="q-idx">Câu ${idx + 1}: </b><span>${escapeHtml(q.q)}</span>`;
       $("txtLoaiCauHoiTN").innerHTML = `Câu hỏi gồm 4 đáp án, HS chọn <b>một đáp án duy nhất</b> theo đề bài.`;
 
@@ -372,6 +373,10 @@
       const tfLetters = ["A", "B", "C", "D"];
       const picks = state.answers[idx] || q.items.map(() => null);
       const graded = state.graded[idx];
+
+      $("checkDsBtn").classList.remove("hidden");
+      $("checkDsBtn").disabled = Boolean(graded) || picks.some((p) => p === null);
+      $("checkDsBtn").textContent = graded ? "✓ Đã kiểm tra" : "✓ Kiểm tra đáp án";
 
       $("optionsGrid").innerHTML = q.items
         .map((it, ii) => {
@@ -426,18 +431,24 @@
     const q = state.questions[idx];
     if (!state.answers[idx]) state.answers[idx] = q.items.map(() => null);
     state.answers[idx][ii] = state.answers[idx][ii] === true ? false : true;
+    renderCurrentQuestion();
+  }
 
-    // Auto-grade once all 4 items are chosen
-    if (state.answers[idx].every((v) => v !== null)) {
-      let right = 0;
-      q.items.forEach((it, k) => {
-        if (state.answers[idx][k] === it.a) right++;
-      });
-      const label = state.answers[idx].map((v) => (v ? "Đ" : "S")).join("");
-      state.graded[idx] = { correct: right === q.items.length, score: right / q.items.length, label };
-      if (right > 0) playCorrect();
-      else playWrong();
-    }
+  function gradeCurrentTf() {
+    const idx = state.currentIndex;
+    const q = state.questions[idx];
+    if (!q || q.kind !== "tf" || state.graded[idx]) return;
+    const picks = state.answers[idx] || q.items.map(() => null);
+    if (picks.some((p) => p === null)) return;
+
+    let right = 0;
+    q.items.forEach((it, k) => {
+      if (picks[k] === it.a) right++;
+    });
+    const label = picks.map((v) => (v ? "Đ" : "S")).join("");
+    state.graded[idx] = { correct: right === q.items.length, score: right / q.items.length, label };
+    if (right > 0) playCorrect();
+    else playWrong();
     renderCurrentQuestion();
   }
 
@@ -534,23 +545,41 @@
     });
   });
 
-  $("openInfoBtn").addEventListener("click", () => {
+  function showExamInfoModal(isSubmitted) {
     const done = Object.keys(state.graded).length;
+    const total = state.questions.length;
     const totalScore = Object.values(state.graded).reduce((s, x) => s + x.score, 0);
-    const score10 = state.questions.length ? Math.round((totalScore / state.questions.length) * 100) / 10 : 0;
+    const score10 = total ? Math.round((totalScore / total) * 100) / 10 : 0;
+    const allDone = isSubmitted || (done === total && total > 0);
+
+    $("infoModalTitle").textContent = state.activeQuiz.displayName;
     $("infoModalBody").innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:8px; font-size:0.95rem;">
-        <div><strong>Môn:</strong> ${escapeHtml(state.activeQuiz.subject)}</div>
-        <div><strong>Bài:</strong> ${escapeHtml(state.activeQuiz.displayName)}</div>
-        <div><strong>Đã làm:</strong> ${done} / ${state.questions.length} câu</div>
-        <div><strong>Điểm tạm tính:</strong> <span style="color:#0a8f7c; font-weight:700;">${score10} / 10</span></div>
-        <div><strong>Thời gian:</strong> ${formatTimer(state.timerSeconds)}</div>
+      <div style="text-align:center; margin-bottom:10px;">
+        <span class="bb-status-pill ${allDone ? "done" : ""}">
+          ${allDone ? "✓ Đã hoàn thành" : "✘ Chưa nộp bài"}
+        </span>
+      </div>
+      <div class="bb-sec-title">TIẾN TRÌNH</div>
+      <div class="bb-row">
+        <div><span class="k">Đã làm:</span> <span class="v">${done}/${total} câu</span></div>
+        <div><span class="k">Điểm hiện tại:</span> <span class="v" style="color:#198754;">${score10}/10</span></div>
+      </div>
+      <div class="bb-sec-title">THỜI GIAN</div>
+      <div class="bb-row">
+        <div><span class="k">Giới hạn:</span> <span class="v">Không quy định</span></div>
+        <div><span class="k">Đã dùng:</span> <span class="v">${formatTimer(state.timerSeconds)}</span></div>
       </div>
     `;
     $("infoModalBackdrop").classList.remove("hidden");
-  });
+  }
 
+  $("openInfoBtn").addEventListener("click", () => showExamInfoModal(false));
+  $("submitExamBtn").addEventListener("click", () => {
+    if (state.activeQuiz) markExamDone(state.activeQuiz.name);
+    showExamInfoModal(true);
+  });
   $("closeInfoModalBtn").addEventListener("click", () => $("infoModalBackdrop").classList.add("hidden"));
+  $("closeInfoXBtn").addEventListener("click", () => $("infoModalBackdrop").classList.add("hidden"));
 
   $("prevQBtn").addEventListener("click", () => {
     if (state.currentIndex > 0) {
@@ -572,14 +601,27 @@
     renderCurrentQuestion();
   });
 
-  $("resetExamBtn").addEventListener("click", () => {
+  $("checkDsBtn").addEventListener("click", gradeCurrentTf);
+
+  $("ddChamDiemBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("ddMenu").classList.toggle("hidden");
+  });
+
+  document.addEventListener("click", () => $("ddMenu")?.classList.add("hidden"));
+
+  function resetAllExam() {
+    $("ddMenu").classList.add("hidden");
     state.answers = {};
     state.graded = {};
     state.flagged = {};
     state.currentIndex = 0;
     startTimer();
     renderCurrentQuestion();
-  });
+  }
+
+  $("btnLamBaiLai").addEventListener("click", resetAllExam);
+  $("btnLamBaiMoi").addEventListener("click", resetAllExam);
 
   $("soundToggleBtn").addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
