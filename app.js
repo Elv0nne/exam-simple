@@ -621,8 +621,7 @@
         msg: "Xuất sắc! Đỉnh nóc kịch trần!",
         color: "#15803d",
         bg: "#dcfce7",
-        nekoCat: "happy",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+        img: "./assets/tier-5.jpg"
       };
     }
     if (score10 >= 7) {
@@ -631,8 +630,7 @@
         msg: "Khá lắm! Tiếp tục phát huy nhé!",
         color: "#0369a1",
         bg: "#e0f2fe",
-        nekoCat: "thumbsup",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+        img: "./assets/tier-4.jpg"
       };
     }
     if (score10 >= 5) {
@@ -641,8 +639,7 @@
         msg: "Tạm ổn rồi! Cố thêm chút nữa là lên top!",
         color: "#b45309",
         bg: "#fef3c7",
-        nekoCat: "smile",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUyeG8yOGxncjA0Ynh3aW12ZTRlOGN4MW52cTZpbnB6Z29wYnR1NnQ1OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/10JhviFuU2gWI6/giphy.gif"
+        img: "./assets/tier-3.jpg"
       };
     }
     if (score10 >= 3) {
@@ -651,8 +648,7 @@
         msg: "Hơi nguy hiểm rồi nha! Ôn kỹ lại nào!",
         color: "#c2410c",
         bg: "#ffedd5",
-        nekoCat: "baka",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUyeG8yOGxncjA0Ynh3aW12ZTRlOGN4MW52cTZpbnB6Z29wYnR1NnQ1OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/10JhviFuU2gWI6/giphy.gif"
+        img: "./assets/tier-2.jpg"
       };
     }
     return {
@@ -660,8 +656,7 @@
       msg: "Toang thật rồi... Ôn bài ngay thôi!",
       color: "#b91c1c",
       bg: "#fee2e2",
-      nekoCat: "cry",
-      fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
+      img: "./assets/tier-1.jpg"
     };
   }
 
@@ -681,20 +676,11 @@
       const tier = getScoreTier(Number(finalScore));
       animeHtml = `
         <div class="anime-reaction-box">
-          <img id="animeReactionImg" src="${tier.fallbackImg}" alt="${escapeHtml(tier.label)}" />
+          <img id="animeReactionImg" src="${tier.img}" alt="${escapeHtml(tier.label)}" />
           <div class="anime-reaction-title">${escapeHtml(tier.msg)}</div>
           <span class="anime-reaction-badge" style="background:${tier.bg}; color:${tier.color};">${escapeHtml(tier.label)}</span>
         </div>
       `;
-      fetch(`https://nekos.best/api/v2/${tier.nekoCat}`)
-        .then((r) => r.json())
-        .then((d) => {
-          const img = $("animeReactionImg");
-          if (img && d?.results?.[0]?.url) {
-            img.src = d.results[0].url;
-          }
-        })
-        .catch(() => {});
     }
 
     $("infoModalTitle").textContent = state.activeQuiz.displayName;
