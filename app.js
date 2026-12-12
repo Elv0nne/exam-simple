@@ -622,7 +622,7 @@
         color: "#15803d",
         bg: "#dcfce7",
         waifuCat: "happy",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+        fallbackImg: "./assets/tier-5.jpg"
       };
     }
     if (score10 >= 7) {
@@ -632,7 +632,7 @@
         color: "#0369a1",
         bg: "#e0f2fe",
         waifuCat: "wink",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+        fallbackImg: "./assets/tier-4.jpg"
       };
     }
     if (score10 >= 5) {
@@ -642,7 +642,7 @@
         color: "#b45309",
         bg: "#fef3c7",
         waifuCat: "smile",
-        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+        fallbackImg: "./assets/tier-3.jpg"
       };
     }
     if (score10 >= 3) {
@@ -652,7 +652,7 @@
         color: "#c2410c",
         bg: "#ffedd5",
         waifuCat: "bonk",
-        fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
+        fallbackImg: "./assets/tier-2.jpg"
       };
     }
     return {
@@ -661,7 +661,7 @@
       color: "#b91c1c",
       bg: "#fee2e2",
       waifuCat: "cry",
-      fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
+      fallbackImg: "./assets/tier-1.jpg"
     };
   }
 
