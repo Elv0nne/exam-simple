@@ -1108,6 +1108,39 @@ body {
   font-family: inherit;
 }
 
+.anime-reaction-box {
+  margin: 10px 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.anime-reaction-box img {
+  max-width: 100%;
+  max-height: 190px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.anime-reaction-title {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.anime-reaction-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 /* Question Palette Drawer (#div-left) */
 .palette-overlay {
   position: fixed;

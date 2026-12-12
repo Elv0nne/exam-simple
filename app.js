@@ -614,6 +614,57 @@
     });
   });
 
+  function getScoreTier(score10) {
+    if (score10 >= 9) {
+      return {
+        label: "Mốc 9.0 – 10.0 · Thiên tài!",
+        msg: "Xuất sắc! Đỉnh nóc kịch trần!",
+        color: "#15803d",
+        bg: "#dcfce7",
+        nekoCat: "happy",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+      };
+    }
+    if (score10 >= 7) {
+      return {
+        label: "Mốc 7.0 – 8.9 · Khá giỏi",
+        msg: "Khá lắm! Tiếp tục phát huy nhé!",
+        color: "#0369a1",
+        bg: "#e0f2fe",
+        nekoCat: "thumbsup",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
+      };
+    }
+    if (score10 >= 5) {
+      return {
+        label: "Mốc 5.0 – 6.9 · Trung bình",
+        msg: "Tạm ổn rồi! Cố thêm chút nữa là lên top!",
+        color: "#b45309",
+        bg: "#fef3c7",
+        nekoCat: "smile",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUyeG8yOGxncjA0Ynh3aW12ZTRlOGN4MW52cTZpbnB6Z29wYnR1NnQ1OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/10JhviFuU2gWI6/giphy.gif"
+      };
+    }
+    if (score10 >= 3) {
+      return {
+        label: "Mốc 3.0 – 4.9 · Cần cố gắng",
+        msg: "Hơi nguy hiểm rồi nha! Ôn kỹ lại nào!",
+        color: "#c2410c",
+        bg: "#ffedd5",
+        nekoCat: "baka",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUyeG8yOGxncjA0Ynh3aW12ZTRlOGN4MW52cTZpbnB6Z29wYnR1NnQ1OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/10JhviFuU2gWI6/giphy.gif"
+      };
+    }
+    return {
+      label: "Mốc 0.0 – 2.9 · Toang rồi!",
+      msg: "Toang thật rồi... Ôn bài ngay thôi!",
+      color: "#b91c1c",
+      bg: "#fee2e2",
+      nekoCat: "cry",
+      fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
+    };
+  }
+
   function showExamInfoModal(isSubmitted, score10, rightCount) {
     let done = 0;
     for (let i = 0; i < state.questions.length; i++) {
@@ -625,6 +676,27 @@
     const showScore = isSubmitted || state.reviewMode;
     const finalScore = score10 !== undefined ? score10 : prev?.score10 ?? 0;
 
+    let animeHtml = "";
+    if (showScore) {
+      const tier = getScoreTier(Number(finalScore));
+      animeHtml = `
+        <div class="anime-reaction-box">
+          <img id="animeReactionImg" src="${tier.fallbackImg}" alt="${escapeHtml(tier.label)}" />
+          <div class="anime-reaction-title">${escapeHtml(tier.msg)}</div>
+          <span class="anime-reaction-badge" style="background:${tier.bg}; color:${tier.color};">${escapeHtml(tier.label)}</span>
+        </div>
+      `;
+      fetch(`https://nekos.best/api/v2/${tier.nekoCat}`)
+        .then((r) => r.json())
+        .then((d) => {
+          const img = $("animeReactionImg");
+          if (img && d?.results?.[0]?.url) {
+            img.src = d.results[0].url;
+          }
+        })
+        .catch(() => {});
+    }
+
     $("infoModalTitle").textContent = state.activeQuiz.displayName;
     $("infoModalBody").innerHTML = `
       <div style="text-align:center; margin-bottom:10px;">
@@ -632,6 +704,7 @@
           ${showScore ? "✓ Đã nộp bài" : "✘ Chưa nộp bài"}
         </span>
       </div>
+      ${animeHtml}
       <div class="bb-sec-title">TIẾN TRÌNH</div>
       <div class="bb-row">
         <div><span class="k">Đã làm:</span> <span class="v">${done}/${total} câu</span></div>
