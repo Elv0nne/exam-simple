@@ -11,8 +11,22 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <!-- Màn hình khóa mật khẩu -->
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Nhập mật khẩu để truy cập</h2>
+      <p>Vui lòng nhập mật khẩu để mở khóa kho bài tập.</p>
+      <form id="lockForm">
+        <input id="lockPassInput" class="lock-input" type="password" placeholder="Nhập mật khẩu..." autocomplete="off" required />
+        <div id="lockError" class="lock-error hidden">Mật khẩu không đúng, vui lòng thử lại.</div>
+        <button class="btn-unlock" type="submit">Mở khóa ›</button>
+      </form>
+    </div>
+  </section>
+
   <!-- Màn hình danh sách bài tập theo môn (Giống ảnh 3) -->
-  <main id="homeView" class="home-wrap"></main>
+  <main id="homeView" class="home-wrap hidden"></main>
 
   <!-- Màn hình làm bài từng câu (Giống ảnh 1 & 2) -->
   <section id="examView" class="exam-view hidden">

@@ -15,6 +15,8 @@
 
   const DONE_STORAGE_KEY = "simple_exam_done_v1";
   const SOUND_KEY = "simple_exam_sound_v1";
+  const UNLOCK_KEY = "simple_exam_unlocked_v1";
+  const ACCESS_PASS = "SaionjiKoharu";
 
   const $ = (id) => document.getElementById(id);
 
@@ -505,7 +507,37 @@
     renderCurrentQuestion();
   });
 
+  // ---------- LOCK SCREEN ----------
+  function unlockApp() {
+    try {
+      localStorage.setItem(UNLOCK_KEY, "1");
+    } catch {
+      // ignore
+    }
+    $("lockScreen").classList.add("hidden");
+    $("homeView").classList.remove("hidden");
+    renderHome();
+  }
+
+  $("lockForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = $("lockPassInput").value;
+    if (val === ACCESS_PASS) {
+      $("lockError").classList.add("hidden");
+      unlockApp();
+    } else {
+      $("lockError").classList.remove("hidden");
+      $("lockPassInput").focus();
+    }
+  });
+
   // Init
   state.quizzes = EXAM_FILES.map((name) => ({ name, ...classifyFile(name) }));
-  renderHome();
+  try {
+    if (localStorage.getItem(UNLOCK_KEY) === "1") {
+      unlockApp();
+    }
+  } catch {
+    // stay on lock screen
+  }
 })();

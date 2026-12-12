@@ -34,6 +34,91 @@ body {
   display: none !important;
 }
 
+/* ---------- LOCK SCREEN ---------- */
+.lock-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 390px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.lock-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: #eef2ff;
+  color: #4f46e5;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.lock-card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.lock-card p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.lock-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+
+.lock-input:focus {
+  outline: none;
+  border-color: var(--purple-btn);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.lock-error {
+  color: #dc2626;
+  background: #fee2e2;
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.btn-unlock {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--purple-btn);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-unlock:hover {
+  background: var(--purple-btn-hover);
+}
+
 /* ---------- HOME VIEW (Screenshot 3) ---------- */
 .home-wrap {
   max-width: 1320px;
