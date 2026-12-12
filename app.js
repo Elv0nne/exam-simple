@@ -13,7 +13,7 @@
     "GDQP_AN.html"
   ];
 
-  const DONE_STORAGE_KEY = "simple_exam_done_v1";
+  const SUBMISSIONS_KEY = "simple_exam_submissions_v1";
   const SOUND_KEY = "simple_exam_sound_v1";
   const UNLOCK_KEY = "simple_exam_unlocked_v1";
   const ACCESS_PASS = "SaionjiKoharu";
@@ -22,15 +22,15 @@
 
   const state = {
     quizzes: [],
-    viewMode: "all", // "all" | "todo"
+    viewMode: "all",
     selectedSubject: "Tất cả",
     searchQuery: "",
     activeQuiz: null,
     questions: [],
     currentIndex: 0,
-    answers: {},
-    graded: {},
+    answers: {}, // idx -> chosen index (mcq) or [bool|null, ...] (tf)
     flagged: {},
+    reviewMode: false, // false = đang làm bài (chưa chấm), true = đã nộp / xem lại bài
     paletteFilter: "all",
     timerSeconds: 0,
     timerId: null,
@@ -73,13 +73,11 @@
     playTone(1760.0, t + 0.09, 0.28, "sine", 0.22);
   }
 
-  function playWrong() {
+  function playSelectTick() {
     if (!state.soundEnabled) return;
     const ctx = getCtx();
     if (!ctx) return;
-    const t = ctx.currentTime;
-    playTone(250, t, 0.12, "triangle", 0.14);
-    playTone(185, t + 0.1, 0.2, "triangle", 0.14);
+    playTone(880, ctx.currentTime, 0.06, "sine", 0.08);
   }
 
   function escapeHtml(text) {
@@ -88,19 +86,19 @@
     return div.innerHTML;
   }
 
-  function getDoneMap() {
+  function getSubmissions() {
     try {
-      return JSON.parse(localStorage.getItem(DONE_STORAGE_KEY) || "{}");
+      return JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || "{}");
     } catch {
       return {};
     }
   }
 
-  function markExamDone(fileName) {
+  function saveSubmission(fileName, record) {
     try {
-      const map = getDoneMap();
-      map[fileName] = true;
-      localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(map));
+      const all = getSubmissions();
+      all[fileName] = record;
+      localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(all));
     } catch {
       // ignore
     }
@@ -139,11 +137,41 @@
     return `${m}:${s}`;
   }
 
+  function isQuestionAnswered(idx) {
+    const q = state.questions[idx];
+    const ans = state.answers[idx];
+    if (!q || ans === undefined || ans === null) return false;
+    if (q.kind === "mcq") return typeof ans === "number";
+    return Array.isArray(ans) && ans.some((v) => v !== null);
+  }
+
+  function evaluateQuestion(idx) {
+    const q = state.questions[idx];
+    const ans = state.answers[idx];
+    if (!q) return { answered: false, correct: false, score: 0 };
+    if (q.kind === "mcq") {
+      const answered = typeof ans === "number";
+      const correct = answered && ans === q.a;
+      return { answered, correct, score: correct ? 1 : 0 };
+    }
+    const picks = Array.isArray(ans) ? ans : q.items.map(() => null);
+    const answered = picks.some((v) => v !== null);
+    let right = 0;
+    q.items.forEach((it, ii) => {
+      if (picks[ii] === it.a) right++;
+    });
+    return {
+      answered,
+      correct: right === q.items.length,
+      score: right / q.items.length
+    };
+  }
+
   // ---------- HOME VIEW ----------
   function renderHome() {
-    const doneMap = getDoneMap();
+    const subs = getSubmissions();
     const totalAll = state.quizzes.length;
-    const doneAll = state.quizzes.filter((q) => doneMap[q.name]).length;
+    const doneAll = state.quizzes.filter((q) => Boolean(subs[q.name])).length;
     const todoAll = totalAll - doneAll;
 
     const now = new Date();
@@ -157,7 +185,7 @@
         ? `Bạn có <b>${todoAll} bài</b> đang chờ hoàn thành. Cố lên nhé!`
         : `Tuyệt vời! Bạn đã hoàn thành tất cả <b>${totalAll} bài</b>.`;
     $("pillTodo").textContent = `⚡ ${todoAll} cần làm`;
-    $("pillDone").textContent = `${doneAll}/${totalAll} đã làm`;
+    $("pillDone").textContent = `${doneAll}/${totalAll} đã nộp`;
     $("segTodoBadge").textContent = todoAll;
 
     const subjects = ["Tất cả", ...Array.from(new Set(state.quizzes.map((q) => q.subject)))];
@@ -173,7 +201,7 @@
 
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = state.quizzes.filter((item) => {
-      if (state.viewMode === "todo" && doneMap[item.name]) return false;
+      if (state.viewMode === "todo" && subs[item.name]) return false;
       if (state.selectedSubject !== "Tất cả" && item.subject !== state.selectedSubject) return false;
       if (q && !`${item.displayName} ${item.subject}`.toLowerCase().includes(q)) return false;
       return true;
@@ -195,13 +223,14 @@
     let html = "";
     groups.forEach((g) => {
       const total = g.items.length;
-      const done = g.items.filter((i) => doneMap[i.name]).length;
+      const done = g.items.filter((i) => Boolean(subs[i.name])).length;
       const undone = total - done;
       const pct = total ? Math.round((done / total) * 100) : 0;
 
       const cards = g.items
         .map((item) => {
-          const isDone = Boolean(doneMap[item.name]);
+          const sub = subs[item.name];
+          const isDone = Boolean(sub);
           return `
             <article class="hs-card">
               <div class="c-top">
@@ -210,12 +239,19 @@
                 <span class="tp-live">Đang mở</span>
               </div>
               <h3 class="c-title">${escapeHtml(item.displayName)}</h3>
-              <div class="c-meta">Trắc nghiệm &amp; Đúng/Sai</div>
+              <div class="c-meta">${isDone ? `Điểm: ${sub.score10}/10 · ${formatTimer(sub.durationSeconds || 0)}` : "Trắc nghiệm & Đúng/Sai"}</div>
               <div class="c-foot">
-                <span class="me-pill ${isDone ? "me-done" : "me-todo"}">${isDone ? "✓ Đã làm" : "○ Chưa làm"}</span>
-                <button class="act-main" type="button" data-open-exam="${escapeHtml(item.name)}">
-                  ${isDone ? "Làm lại" : "Làm bài"}
-                </button>
+                <span class="me-pill ${isDone ? "me-done" : "me-todo"}">${isDone ? "✓ Đã nộp" : "○ Chưa làm"}</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${
+                    isDone
+                      ? `<button class="act-ico" type="button" data-review-exam="${escapeHtml(item.name)}" title="Xem lại bài đã làm">👁 Xem lại</button>`
+                      : ""
+                  }
+                  <button class="act-main" type="button" data-open-exam="${escapeHtml(item.name)}">
+                    ${isDone ? "Làm lại" : "Làm bài"}
+                  </button>
+                </div>
               </div>
               <div class="c-prog"><span style="width:${isDone ? 100 : 25}%"></span></div>
             </article>
@@ -262,7 +298,7 @@
     }
   }
 
-  async function openExam(fileName) {
+  async function openExam(fileName, reviewMode) {
     const quiz = state.quizzes.find((q) => q.name === fileName);
     if (!quiz) return;
 
@@ -274,12 +310,15 @@
       const mcq = extractArrayFromHtml(html, "mcqData").map((q) => ({ kind: "mcq", ...q }));
       const tf = extractArrayFromHtml(html, "tfData").map((q) => ({ kind: "tf", ...q }));
 
+      const subs = getSubmissions();
+      const prevSub = subs[fileName];
+
       state.activeQuiz = quiz;
       state.questions = [...mcq, ...tf];
       state.currentIndex = 0;
-      state.answers = {};
-      state.graded = {};
       state.flagged = {};
+      state.reviewMode = Boolean(reviewMode);
+      state.answers = prevSub && prevSub.answers ? JSON.parse(JSON.stringify(prevSub.answers)) : {};
 
       $("examSubjectLabel").textContent = quiz.subject;
       $("examTitleLabel").textContent = quiz.displayName;
@@ -288,7 +327,13 @@
       $("homeView").classList.add("hidden");
       $("div-roomlearning").classList.remove("hidden");
 
-      startTimer();
+      if (state.reviewMode) {
+        clearInterval(state.timerId);
+        state.timerSeconds = prevSub?.durationSeconds || 0;
+        $("examTimer").textContent = `${formatTimer(state.timerSeconds)} (Xem lại)`;
+      } else {
+        startTimer();
+      }
       renderCurrentQuestion();
     } catch (err) {
       alert(`Không thể tải bài tập ${fileName}: ${err.message}`);
@@ -323,11 +368,11 @@
   }
 
   function updateDoneCounter() {
-    const done = Object.keys(state.graded).length;
-    $("doneCounter").textContent = `💠 Đã làm: ${done}/${state.questions.length}`;
-    if (done === state.questions.length && state.questions.length > 0 && state.activeQuiz) {
-      markExamDone(state.activeQuiz.name);
+    let done = 0;
+    for (let i = 0; i < state.questions.length; i++) {
+      if (isQuestionAnswered(i)) done++;
     }
+    $("doneCounter").textContent = `💠 Đã làm: ${done}/${state.questions.length}`;
   }
 
   function renderCurrentQuestion() {
@@ -338,25 +383,29 @@
     updateDoneCounter();
     $("soundToggleBtn").textContent = state.soundEnabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
     $("flagQBtn").classList.toggle("xemlai", Boolean(state.flagged[idx]));
+    $("submitExamBtn").classList.toggle("hidden", state.reviewMode);
+    $("checkDsBtn").classList.add("hidden");
 
     if (q.kind === "mcq") {
-      $("checkDsBtn").classList.add("hidden");
       $("questionBox").innerHTML = `<b class="q-idx">Câu ${idx + 1}: </b><span>${escapeHtml(q.q)}</span>`;
-      $("txtLoaiCauHoiTN").innerHTML = `Câu hỏi gồm 4 đáp án, HS chọn <b>một đáp án duy nhất</b> theo đề bài.`;
+      $("txtLoaiCauHoiTN").innerHTML = state.reviewMode
+        ? `Chế độ <b>Xem lại bài</b> — Màu xanh là đáp án đúng, màu đỏ là đáp án bạn chọn sai.`
+        : `Câu hỏi gồm 4 đáp án, HS chọn <b>một đáp án duy nhất</b> theo đề bài.`;
 
       const letters = ["A", "B", "C", "D"];
-      const graded = state.graded[idx];
       const chosen = state.answers[idx];
 
       $("optionsGrid").innerHTML = q.opts
         .map((opt, oi) => {
           let cls = "tv-dapan";
-          if (graded) {
+          if (state.reviewMode) {
             if (oi === q.a) cls += " correct";
             else if (oi === chosen) cls += " wrong";
+          } else if (oi === chosen) {
+            cls += " selected";
           }
           return `
-            <button type="button" class="${cls}" data-pick-mcq="${oi}" ${graded ? "disabled" : ""}>
+            <button type="button" class="${cls}" data-pick-mcq="${oi}" ${state.reviewMode ? "disabled" : ""}>
               <span class="tv-radio-tn">${letters[oi]}</span>
               <span>${escapeHtml(opt)}</span>
             </button>
@@ -368,15 +417,12 @@
         <div><b class="q-idx">Câu ${idx + 1}: </b><span>Chọn Đúng hoặc Sai cho mỗi ý sau:</span></div>
         <div class="q-passage">${escapeHtml(q.stem)}${tableHTML(q.table)}</div>
       `;
-      $("txtLoaiCauHoiTN").innerHTML = `Câu hỏi 4 ý đúng sai, HS <b>chọn mỗi ý đúng hoặc sai</b> theo đề bài`;
+      $("txtLoaiCauHoiTN").innerHTML = state.reviewMode
+        ? `Chế độ <b>Xem lại bài</b> — Hiển thị đáp án đúng/sai cho từng ý.`
+        : `Câu hỏi 4 ý đúng sai, HS <b>chọn mỗi ý đúng hoặc sai</b> theo đề bài`;
 
       const tfLetters = ["A", "B", "C", "D"];
       const picks = state.answers[idx] || q.items.map(() => null);
-      const graded = state.graded[idx];
-
-      $("checkDsBtn").classList.remove("hidden");
-      $("checkDsBtn").disabled = Boolean(graded) || picks.some((p) => p === null);
-      $("checkDsBtn").textContent = graded ? "✓ Đã kiểm tra" : "✓ Kiểm tra đáp án";
 
       $("optionsGrid").innerHTML = q.items
         .map((it, ii) => {
@@ -387,12 +433,14 @@
           else switchCls += "unset";
 
           let rowCls = "switch-row";
-          if (graded) rowCls += val === it.a ? " graded-right" : " graded-wrong";
+          if (state.reviewMode) {
+            rowCls += val === it.a ? " graded-right" : " graded-wrong";
+          }
 
           return `
             <div class="${rowCls}">
               <div class="switch-head">
-                <button type="button" class="${switchCls}" data-toggle-tf="${ii}" ${graded ? "disabled" : ""} style="border:none; background:transparent;">
+                <button type="button" class="${switchCls}" data-toggle-tf="${ii}" ${state.reviewMode ? "disabled" : ""} style="border:none; background:transparent;">
                   <span class="slider">
                     <span style="color:white;">Đ</span>
                     <span style="color:black;">S</span>
@@ -400,7 +448,7 @@
                 </button>
                 <span>${tfLetters[ii]}.</span>
               </div>
-              <span>${escapeHtml(it.t)}</span>
+              <span>${escapeHtml(it.t)}${state.reviewMode ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>` : ""}</span>
             </div>
           `;
         })
@@ -414,42 +462,50 @@
   }
 
   function handlePickMcq(oi) {
-    const idx = state.currentIndex;
-    if (state.graded[idx]) return;
-    const q = state.questions[idx];
-    const isCorrect = oi === q.a;
-    state.answers[idx] = oi;
-    state.graded[idx] = { correct: isCorrect, score: isCorrect ? 1 : 0, label: ["A", "B", "C", "D"][oi] };
-    if (isCorrect) playCorrect();
-    else playWrong();
+    if (state.reviewMode) return;
+    state.answers[state.currentIndex] = oi;
+    playSelectTick();
     renderCurrentQuestion();
   }
 
   function handleToggleTf(ii) {
+    if (state.reviewMode) return;
     const idx = state.currentIndex;
-    if (state.graded[idx]) return;
     const q = state.questions[idx];
     if (!state.answers[idx]) state.answers[idx] = q.items.map(() => null);
     state.answers[idx][ii] = state.answers[idx][ii] === true ? false : true;
+    playSelectTick();
     renderCurrentQuestion();
   }
 
-  function gradeCurrentTf() {
-    const idx = state.currentIndex;
-    const q = state.questions[idx];
-    if (!q || q.kind !== "tf" || state.graded[idx]) return;
-    const picks = state.answers[idx] || q.items.map(() => null);
-    if (picks.some((p) => p === null)) return;
+  function submitExam() {
+    if (!state.activeQuiz) return;
+    clearInterval(state.timerId);
 
-    let right = 0;
-    q.items.forEach((it, k) => {
-      if (picks[k] === it.a) right++;
+    let totalScore = 0;
+    let rightCount = 0;
+    state.questions.forEach((_, i) => {
+      const res = evaluateQuestion(i);
+      totalScore += res.score;
+      if (res.correct) rightCount++;
     });
-    const label = picks.map((v) => (v ? "Đ" : "S")).join("");
-    state.graded[idx] = { correct: right === q.items.length, score: right / q.items.length, label };
-    if (right > 0) playCorrect();
-    else playWrong();
+
+    const total = state.questions.length;
+    const score10 = total ? Math.round((totalScore / total) * 100) / 10 : 0;
+
+    saveSubmission(state.activeQuiz.name, {
+      answers: state.answers,
+      score10,
+      rightCount,
+      totalCount: total,
+      durationSeconds: state.timerSeconds,
+      submittedAt: new Date().toLocaleString("vi-VN")
+    });
+
+    state.reviewMode = true;
+    playCorrect();
     renderCurrentQuestion();
+    showExamInfoModal(true, score10, rightCount);
   }
 
   // ---------- PALETTE DRAWER (#div-left) ----------
@@ -458,7 +514,7 @@
     const items = state.questions
       .map((q, i) => ({ q, i }))
       .filter(({ i }) => {
-        const done = Boolean(state.graded[i]);
+        const done = isQuestionAnswered(i);
         if (f === "done") return done;
         if (f === "undone") return !done;
         if (f === "flagged") return Boolean(state.flagged[i]);
@@ -466,12 +522,22 @@
       });
 
     $("div-cauhoi").innerHTML = items
-      .map(({ i }) => {
-        const g = state.graded[i];
+      .map(({ q, i }) => {
+        const done = isQuestionAnswered(i);
         let cls = "palette-item";
-        if (g) cls += " dalam";
+        if (state.reviewMode) {
+          const res = evaluateQuestion(i);
+          cls += res.correct ? " review-right" : " review-wrong";
+        } else if (done) {
+          cls += " dalam";
+        }
         if (state.flagged[i]) cls += " xemlai";
-        const suffix = g ? ` ${g.label}` : "";
+
+        let suffix = "";
+        if (done) {
+          if (q.kind === "mcq") suffix = ` ${["A", "B", "C", "D"][state.answers[i]]}`;
+          else suffix = ` ${state.answers[i].map((v) => (v === true ? "Đ" : v === false ? "S" : "?")).join("")}`;
+        }
         return `<button type="button" class="${cls}" data-jump-q="${i}">${i + 1}${escapeHtml(suffix)}</button>`;
       })
       .join("");
@@ -491,7 +557,10 @@
   // ---------- EVENTS ----------
   document.addEventListener("click", (e) => {
     const openBtn = e.target.closest("[data-open-exam]");
-    if (openBtn) return openExam(openBtn.dataset.openExam);
+    if (openBtn) return openExam(openBtn.dataset.openExam, false);
+
+    const reviewBtn = e.target.closest("[data-review-exam]");
+    if (reviewBtn) return openExam(reviewBtn.dataset.reviewExam, true);
 
     const chipBtn = e.target.closest("[data-subj-chip]");
     if (chipBtn) {
@@ -545,24 +614,32 @@
     });
   });
 
-  function showExamInfoModal(isSubmitted) {
-    const done = Object.keys(state.graded).length;
+  function showExamInfoModal(isSubmitted, score10, rightCount) {
+    let done = 0;
+    for (let i = 0; i < state.questions.length; i++) {
+      if (isQuestionAnswered(i)) done++;
+    }
     const total = state.questions.length;
-    const totalScore = Object.values(state.graded).reduce((s, x) => s + x.score, 0);
-    const score10 = total ? Math.round((totalScore / total) * 100) / 10 : 0;
-    const allDone = isSubmitted || (done === total && total > 0);
+    const subs = getSubmissions();
+    const prev = state.activeQuiz ? subs[state.activeQuiz.name] : null;
+    const showScore = isSubmitted || state.reviewMode;
+    const finalScore = score10 !== undefined ? score10 : prev?.score10 ?? 0;
 
     $("infoModalTitle").textContent = state.activeQuiz.displayName;
     $("infoModalBody").innerHTML = `
       <div style="text-align:center; margin-bottom:10px;">
-        <span class="bb-status-pill ${allDone ? "done" : ""}">
-          ${allDone ? "✓ Đã hoàn thành" : "✘ Chưa nộp bài"}
+        <span class="bb-status-pill ${showScore ? "done" : ""}">
+          ${showScore ? "✓ Đã nộp bài" : "✘ Chưa nộp bài"}
         </span>
       </div>
       <div class="bb-sec-title">TIẾN TRÌNH</div>
       <div class="bb-row">
         <div><span class="k">Đã làm:</span> <span class="v">${done}/${total} câu</span></div>
-        <div><span class="k">Điểm hiện tại:</span> <span class="v" style="color:#198754;">${score10}/10</span></div>
+        ${
+          showScore
+            ? `<div><span class="k">Điểm số:</span> <span class="v" style="color:#198754; font-size:15px;">${finalScore} / 10</span></div>`
+            : `<div><span class="k">Điểm:</span> <span class="v">Chờ nộp bài</span></div>`
+        }
       </div>
       <div class="bb-sec-title">THỜI GIAN</div>
       <div class="bb-row">
@@ -574,10 +651,7 @@
   }
 
   $("openInfoBtn").addEventListener("click", () => showExamInfoModal(false));
-  $("submitExamBtn").addEventListener("click", () => {
-    if (state.activeQuiz) markExamDone(state.activeQuiz.name);
-    showExamInfoModal(true);
-  });
+  $("submitExamBtn").addEventListener("click", submitExam);
   $("closeInfoModalBtn").addEventListener("click", () => $("infoModalBackdrop").classList.add("hidden"));
   $("closeInfoXBtn").addEventListener("click", () => $("infoModalBackdrop").classList.add("hidden"));
 
@@ -601,8 +675,6 @@
     renderCurrentQuestion();
   });
 
-  $("checkDsBtn").addEventListener("click", gradeCurrentTf);
-
   $("ddChamDiemBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     $("ddMenu").classList.toggle("hidden");
@@ -610,18 +682,25 @@
 
   document.addEventListener("click", () => $("ddMenu")?.classList.add("hidden"));
 
-  function resetAllExam() {
+  // Làm bài lại: GIỮ NGUYÊN tất cả đáp án đã chọn để tiếp tục chỉnh sửa & làm lại
+  $("btnLamBaiLai").addEventListener("click", () => {
     $("ddMenu").classList.add("hidden");
-    state.answers = {};
-    state.graded = {};
-    state.flagged = {};
+    state.reviewMode = false;
     state.currentIndex = 0;
     startTimer();
     renderCurrentQuestion();
-  }
+  });
 
-  $("btnLamBaiLai").addEventListener("click", resetAllExam);
-  $("btnLamBaiMoi").addEventListener("click", resetAllExam);
+  // Làm bài mới: XÓA TẤT CẢ đáp án để làm lại từ đầu
+  $("btnLamBaiMoi").addEventListener("click", () => {
+    $("ddMenu").classList.add("hidden");
+    state.answers = {};
+    state.flagged = {};
+    state.reviewMode = false;
+    state.currentIndex = 0;
+    startTimer();
+    renderCurrentQuestion();
+  });
 
   $("soundToggleBtn").addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;

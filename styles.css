@@ -529,6 +529,27 @@ body {
 .me-todo { background: var(--primary-soft); color: var(--primary-ink); }
 .me-done { background: var(--mint-soft); color: var(--mint-ink); }
 
+.act-ico {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--line-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.act-ico:hover {
+  background: #e5e1f5;
+  color: var(--ink);
+}
+
 .act-main {
   height: 32px;
   padding: 0 14px;
@@ -1173,6 +1194,8 @@ body {
 }
 
 .palette-item.dalam { color: #0381c7; border-color: #bae6fd; }
+.palette-item.review-right { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+.palette-item.review-wrong { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
 .palette-item.xemlai { border: 1.5px solid #c03e07; }
 
 /* Info Modal */
