@@ -19,7 +19,30 @@ export async function onRequestGet(context) {
   const cat = url.searchParams.get("cat") || "happy";
   const safeCat = ALLOWED_CATS.has(cat) ? cat : "happy";
 
-  // 1. Try nekos.best and proxy bytes directly from same-origin
+  // 1. Prioritize waifu.pics (female anime characters / waifus only) from Cloudflare Edge
+  const waifuMap = {
+    happy: "happy",
+    thumbsup: "wink",
+    smile: "smile",
+    baka: "bonk",
+    cry: "cry"
+  };
+  try {
+    const resW = await fetch(`https://api.waifu.pics/sfw/${waifuMap[safeCat] || "happy"}`, {
+      headers: { "User-Agent": "PrivateExams/1.0 (https://privatexams.pages.dev)" }
+    });
+    if (resW.ok) {
+      const dataW = await resW.json();
+      if (dataW?.url) {
+        const proxiedW = await proxyGif(dataW.url);
+        if (proxiedW) return proxiedW;
+      }
+    }
+  } catch {
+    // fall through to backup
+  }
+
+  // 2. Backup: nekos.best
   try {
     const res = await fetch(`https://nekos.best/api/v2/${safeCat}`, {
       headers: { "User-Agent": "PrivateExams/1.0 (https://privatexams.pages.dev)" }
@@ -33,10 +56,10 @@ export async function onRequestGet(context) {
       }
     }
   } catch {
-    // try fallback API
+    // fall through
   }
 
-  // 2. Fallback to otakugifs.xyz and proxy bytes directly
+  // 3. Backup: otakugifs.xyz
   const otakuMap = {
     happy: "happy",
     thumbsup: "thumbsup",
