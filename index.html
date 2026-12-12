@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kho Bài Tập Trắc Nghiệm</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <title>Học Online — Ôn Tập Trắc Nghiệm</title>
   <link rel="stylesheet" href="./styles.css" />
   <script src="./app.js" defer></script>
 </head>
@@ -25,56 +22,107 @@
     </div>
   </section>
 
-  <!-- Màn hình danh sách bài tập theo môn (Giống ảnh 3) -->
-  <main id="homeView" class="home-wrap hidden"></main>
-
-  <!-- Màn hình làm bài từng câu (Giống ảnh 1 & 2) -->
-  <section id="examView" class="exam-view hidden">
-    <header class="exam-topbar">
-      <div class="exam-meta-left">
-        <span><strong>Môn:</strong> <span id="examSubjectLabel" class="hl-red">—</span></span>
-        <span><strong>Bài:</strong> <span id="examTitleLabel" class="hl-red">—</span></span>
+  <!-- Màn hình Học Online (DsPhongHoc) -->
+  <main id="homeView" class="tn26-hs hidden">
+    <header class="hs-head">
+      <div>
+        <div class="hs-greet">
+          <span>Chào bạn! 👋</span>
+          <span id="todayDateLabel" class="hs-date"></span>
+        </div>
+        <div id="homeSubText" class="hs-sub">Đang tải bài tập...</div>
       </div>
-      <button id="exitExamBtn" class="btn-back-circle" type="button" title="Quay lại danh sách">↩</button>
+      <div class="hd-stats">
+        <span id="pillTodo" class="hd-pill s-todo">⚡ 0 cần làm</span>
+        <span id="pillDone" class="hd-pill s-done">0/0 đã làm</span>
+      </div>
     </header>
 
-    <div class="exam-toolbar">
-      <div class="toolbar-left">
-        <button id="openListBtn" class="tool-pill" type="button">☰ <span id="totalQBadge">0 Câu hỏi</span></button>
-        <button id="openInfoBtn" class="tool-pill active-sky" type="button">ⓘ Thông tin</button>
-        <button id="resetExamBtn" class="tool-pill" type="button">↻ Làm lại ▾</button>
+    <div class="hs-toolbar">
+      <div class="toolbar-row">
+        <div class="seg" role="tablist">
+          <button id="segAllBtn" class="seg-btn active" type="button">Theo môn</button>
+          <button id="segTodoBtn" class="seg-btn" type="button">
+            Cần làm <span id="segTodoBadge" class="seg-badge">0</span>
+          </button>
+        </div>
+        <div class="tools">
+          <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="Tìm bài tập..." autocomplete="off" />
+          </div>
+        </div>
       </div>
-      <div class="toolbar-right">
-        <button id="soundToggleBtn" class="tool-pill" type="button">🔊 Âm thanh</button>
-        <div class="status-timer-pill">
-          <span id="doneCounter">❖ Đã làm: 0/0</span>
-          <span id="examTimer">00:00 ⏳</span>
+      <div id="subjectChips" class="filters"></div>
+    </div>
+
+    <div id="lanesContainer" class="lanes"></div>
+  </main>
+
+  <!-- Màn hình làm bài (RoomLearningModern + ThiTracNghiem) -->
+  <section id="div-roomlearning" class="hidden">
+    <div id="div-info">
+      <div class="info-labels">
+        <div><span class="lbl">Môn:</span><span id="examSubjectLabel" class="val">—</span></div>
+        <div><span class="lbl">Bài:</span><span id="examTitleLabel" class="val">—</span></div>
+      </div>
+      <button id="exitExamBtn" class="tvGButton" type="button" title="Quay lại danh sách">↩</button>
+    </div>
+
+    <div id="content">
+      <div class="content-left">
+        <button id="sidebarCollapse" type="button">☰ <span id="totalQBadge">0 Câu hỏi</span></button>
+        <button id="openInfoBtn" type="button">ⓘ Thông tin</button>
+        <button id="resetExamBtn" type="button">↻ Làm lại ▾</button>
+      </div>
+      <div class="content-right">
+        <button id="soundToggleBtn" type="button">🔊 Âm thanh</button>
+        <div class="status-readout">
+          <span id="doneCounter">💠 Đã làm: 0/0</span>
+          <span id="examTimer">00:00 ⌛</span>
         </div>
       </div>
     </div>
 
-    <div id="questionBox" class="question-box"></div>
+    <div id="questionBox" class="tv-cauhoi"></div>
 
-    <div class="answer-box">
-      <div id="answerHeader" class="answer-header"></div>
+    <div class="dapanzone">
+      <div id="txtLoaiCauHoiTN"></div>
       <div id="optionsGrid" class="options-grid"></div>
     </div>
 
-    <div class="exam-bottom-nav">
-      <button id="prevQBtn" class="nav-pill-btn nav-prev" type="button">‹</button>
-      <button id="gradeTFBtn" class="nav-pill-btn nav-check" type="button">ⓘ Xem lại</button>
-      <button id="nextQBtn" class="nav-pill-btn nav-next" type="button">Câu 2 ›</button>
+    <div id="div-slider-button">
+      <button id="prevQBtn" class="bt-slider" type="button">‹ Câu trước</button>
+      <button id="flagQBtn" class="bt-slider-center" type="button">? Xem lại</button>
+      <button id="nextQBtn" class="bt-slider" type="button">Câu 2 ›</button>
     </div>
   </section>
 
-  <!-- Modal danh sách câu hỏi / Thông tin -->
-  <div id="modalBackdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="modalTitle" style="font-size:1.05rem;">Danh sách câu hỏi</h3>
-        <button id="closeModalBtn" class="tool-pill" type="button">✕ Đóng</button>
+  <!-- Drawer 53 Câu hỏi (#div-left) -->
+  <div id="paletteOverlay" class="palette-overlay hidden"></div>
+  <aside id="div-left" class="hidden" aria-label="Danh sách câu hỏi">
+    <div class="palette-top">
+      <div class="palette-filters">
+        <label><input type="radio" name="pFilter" value="all" checked /> Tất cả</label>
+        <label><input type="radio" name="pFilter" value="done" /> Đã làm</label>
+        <label><input type="radio" name="pFilter" value="undone" /> Chưa làm</label>
+        <label><input type="radio" name="pFilter" value="flagged" /> Xem lại</label>
       </div>
-      <div id="modalBody"></div>
+      <button id="dismiss" type="button" title="Đóng">✕</button>
+    </div>
+    <div id="div-cauhoi"></div>
+  </aside>
+
+  <!-- Modal Thông tin -->
+  <div id="infoModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.05rem;">Thông tin bài làm</h3>
+        <button id="closeInfoModalBtn" class="tvGButton" type="button">✕ Đóng</button>
+      </div>
+      <div id="infoModalBody"></div>
     </div>
   </div>
 </body>

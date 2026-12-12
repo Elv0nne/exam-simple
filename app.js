@@ -22,11 +22,16 @@
 
   const state = {
     quizzes: [],
+    viewMode: "all", // "all" | "todo"
+    selectedSubject: "Tất cả",
+    searchQuery: "",
     activeQuiz: null,
-    questions: [], // unified list: { kind: "mcq" | "tf", ... }
+    questions: [],
     currentIndex: 0,
-    answers: {}, // idx -> chosen index (mcq) or array of booleans (tf)
-    graded: {}, // idx -> { correct: boolean, score: number }
+    answers: {},
+    graded: {},
+    flagged: {},
+    paletteFilter: "all",
     timerSeconds: 0,
     timerId: null,
     soundEnabled: localStorage.getItem(SOUND_KEY) !== "0"
@@ -77,7 +82,6 @@
     playTone(185, t + 0.1, 0.2, "triangle", 0.14);
   }
 
-  // ---------- Helpers ----------
   function escapeHtml(text) {
     const div = document.createElement("div");
     div.textContent = text;
@@ -117,16 +121,16 @@
     const base = filename.replace(/\.html$/i, "");
     if (/^LichSu_/i.test(base)) {
       const detail = formatBeautifiedPart(base.replace(/^LichSu_/i, ""));
-      return { subject: "Lịch sử", theme: "su", icon: "📜", displayName: detail ? `Lịch Sử - ${detail}` : "Lịch sử" };
+      return { subject: "Lịch sử", hue: 340, icon: "📜", displayName: detail ? `Lịch Sử - ${detail}` : "Lịch sử" };
     }
     if (/^GDQP_/i.test(base)) {
-      return { subject: "GDQP - AN", theme: "gdqp", icon: "🛡️", displayName: "GDQP - AN" };
+      return { subject: "GDQP - AN", hue: 155, icon: "🛡️", displayName: "GDQP - AN" };
     }
     const tin = base.match(/^bai(\d+)tin(.*)$/i);
     if (tin) {
-      return { subject: "Tin học", theme: "tin", icon: "💻", displayName: `Tin Học - Bài ${tin[1]}` };
+      return { subject: "Tin học", hue: 245, icon: "💻", displayName: `Tin Học - Bài ${tin[1]}` };
     }
-    return { subject: "Khác", theme: "other", icon: "📝", displayName: formatBeautifiedPart(base) };
+    return { subject: "Khác", hue: 210, icon: "📝", displayName: formatBeautifiedPart(base) };
   }
 
   function formatTimer(sec) {
@@ -138,71 +142,112 @@
   // ---------- HOME VIEW ----------
   function renderHome() {
     const doneMap = getDoneMap();
-    const groups = new Map();
+    const totalAll = state.quizzes.length;
+    const doneAll = state.quizzes.filter((q) => doneMap[q.name]).length;
+    const todoAll = totalAll - doneAll;
 
-    state.quizzes.forEach((q) => {
-      if (!groups.has(q.subject)) {
-        groups.set(q.subject, { subject: q.subject, theme: q.theme, icon: q.icon, items: [] });
-      }
-      groups.get(q.subject).items.push(q);
+    const now = new Date();
+    $("todayDateLabel").textContent = now.toLocaleDateString("vi-VN", {
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit"
+    });
+    $("homeSubText").innerHTML =
+      todoAll > 0
+        ? `Bạn có <b>${todoAll} bài</b> đang chờ hoàn thành. Cố lên nhé!`
+        : `Tuyệt vời! Bạn đã hoàn thành tất cả <b>${totalAll} bài</b>.`;
+    $("pillTodo").textContent = `⚡ ${todoAll} cần làm`;
+    $("pillDone").textContent = `${doneAll}/${totalAll} đã làm`;
+    $("segTodoBadge").textContent = todoAll;
+
+    const subjects = ["Tất cả", ...Array.from(new Set(state.quizzes.map((q) => q.subject)))];
+    $("subjectChips").innerHTML = subjects
+      .map(
+        (s) => `
+        <button type="button" class="chip ${state.selectedSubject === s ? "active" : ""}" data-subj-chip="${escapeHtml(s)}">
+          ${escapeHtml(s)}
+        </button>
+      `
+      )
+      .join("");
+
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = state.quizzes.filter((item) => {
+      if (state.viewMode === "todo" && doneMap[item.name]) return false;
+      if (state.selectedSubject !== "Tất cả" && item.subject !== state.selectedSubject) return false;
+      if (q && !`${item.displayName} ${item.subject}`.toLowerCase().includes(q)) return false;
+      return true;
     });
 
-    let html = "";
-    groups.forEach((group) => {
-      const total = group.items.length;
-      const doneCount = group.items.filter((i) => doneMap[i.name]).length;
-      const undone = total - doneCount;
-      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+    const groups = new Map();
+    filtered.forEach((item) => {
+      if (!groups.has(item.subject)) {
+        groups.set(item.subject, { subject: item.subject, hue: item.hue, icon: item.icon, items: [] });
+      }
+      groups.get(item.subject).items.push(item);
+    });
 
-      const cardsHtml = group.items
-        .map((q) => {
-          const isDone = Boolean(doneMap[q.name]);
+    if (groups.size === 0) {
+      $("lanesContainer").innerHTML = `<div style="padding:32px; text-align:center; color:var(--muted);">Không có bài tập nào phù hợp.</div>`;
+      return;
+    }
+
+    let html = "";
+    groups.forEach((g) => {
+      const total = g.items.length;
+      const done = g.items.filter((i) => doneMap[i.name]).length;
+      const undone = total - done;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const cards = g.items
+        .map((item) => {
+          const isDone = Boolean(doneMap[item.name]);
           return `
-            <article class="quiz-card">
-              <div>
-                <div class="card-tags">
-                  <span class="tag-blue">📝 Ôn tập</span>
-                  <span class="tag-green">• Đang mở</span>
-                </div>
-                <div class="card-title">${escapeHtml(q.displayName)}</div>
-                <div class="card-sub">Trắc nghiệm &amp; Đúng/Sai</div>
+            <article class="hs-card">
+              <div class="c-top">
+                <span class="c-ico">📝</span>
+                <span class="type-ot">Ôn tập</span>
+                <span class="tp-live">Đang mở</span>
               </div>
-              <div class="card-footer">
-                <span class="status-chip ${isDone ? "done" : ""}">${isDone ? "✓ Đã làm" : "○ Chưa làm"}</span>
-                <button class="btn-do-exam" type="button" data-open-exam="${escapeHtml(q.name)}">
-                  📝 Làm bài
+              <h3 class="c-title">${escapeHtml(item.displayName)}</h3>
+              <div class="c-meta">Trắc nghiệm &amp; Đúng/Sai</div>
+              <div class="c-foot">
+                <span class="me-pill ${isDone ? "me-done" : "me-todo"}">${isDone ? "✓ Đã làm" : "○ Chưa làm"}</span>
+                <button class="act-main" type="button" data-open-exam="${escapeHtml(item.name)}">
+                  ${isDone ? "Làm lại" : "Làm bài"}
                 </button>
               </div>
+              <div class="c-prog"><span style="width:${isDone ? 100 : 25}%"></span></div>
             </article>
           `;
         })
         .join("");
 
       html += `
-        <section class="subject-row-box">
-          <div class="subject-summary ${group.theme}">
+        <section class="lane" style="--h:${g.hue}">
+          <div class="lane-head">
             <div>
-              <div class="subj-head">
-                <span class="subj-icon">${group.icon}</span>
-                <span>${escapeHtml(group.subject)}</span>
+              <div class="sec-top">
+                <span class="sec-ico">${g.icon}</span>
+                <span class="sec-name">${escapeHtml(g.subject)}</span>
               </div>
-              <div class="subj-meta">${total} bài • Đang mở</div>
-              <span class="subj-pill ${group.theme === "su" ? "pink" : ""}">${undone} cần làm</span>
+              <div class="lh-sub">${total} bài · đang mở</div>
+              <span class="tag-todo">${undone} cần làm</span>
             </div>
             <div>
-              <div class="subj-progress">
-                <div class="subj-progress-track"><div class="subj-progress-fill" style="width:${pct}%"></div></div>
-                <span>${doneCount}/${total}</span>
+              <div class="sec-prog">
+                <div class="sec-prog-track"><div class="sec-prog-fill" style="width:${pct}%"></div></div>
+                <span>${done}/${total}</span>
               </div>
-              <button class="subj-see-all" type="button" data-open-exam="${escapeHtml(group.items[0].name)}">Làm ngay →</button>
+              <button class="lh-all" type="button" data-subj-chip="${escapeHtml(g.subject)}">Xem tất cả →</button>
             </div>
           </div>
-          <div class="cards-strip">${cardsHtml}</div>
+          <div class="lane-track">${cards}</div>
         </section>
       `;
     });
 
-    $("homeView").innerHTML = html;
+    $("lanesContainer").innerHTML = html;
   }
 
   // ---------- PARSE & OPEN EXAM ----------
@@ -234,13 +279,14 @@
       state.currentIndex = 0;
       state.answers = {};
       state.graded = {};
+      state.flagged = {};
 
       $("examSubjectLabel").textContent = quiz.subject;
       $("examTitleLabel").textContent = quiz.displayName;
       $("totalQBadge").textContent = `${state.questions.length} Câu hỏi`;
 
       $("homeView").classList.add("hidden");
-      $("examView").classList.remove("hidden");
+      $("div-roomlearning").classList.remove("hidden");
 
       startTimer();
       renderCurrentQuestion();
@@ -252,21 +298,20 @@
   function startTimer() {
     clearInterval(state.timerId);
     state.timerSeconds = 0;
-    $("examTimer").textContent = "00:00 ⏳";
+    $("examTimer").textContent = "00:00 ⌛";
     state.timerId = setInterval(() => {
       state.timerSeconds += 1;
-      $("examTimer").textContent = `${formatTimer(state.timerSeconds)} ⏳`;
+      $("examTimer").textContent = `${formatTimer(state.timerSeconds)} ⌛`;
     }, 1000);
   }
 
   function closeExam() {
     clearInterval(state.timerId);
-    $("examView").classList.add("hidden");
+    $("div-roomlearning").classList.add("hidden");
     $("homeView").classList.remove("hidden");
     renderHome();
   }
 
-  // ---------- RENDER QUESTION (Screenshots 1 & 2) ----------
   function tableHTML(rows) {
     if (!rows || !rows.length) return "";
     const head = "<tr>" + rows[0].map((c) => `<th>${escapeHtml(c)}</th>`).join("") + "</tr>";
@@ -279,7 +324,7 @@
 
   function updateDoneCounter() {
     const done = Object.keys(state.graded).length;
-    $("doneCounter").textContent = `❖ Đã làm: ${done}/${state.questions.length}`;
+    $("doneCounter").textContent = `💠 Đã làm: ${done}/${state.questions.length}`;
     if (done === state.questions.length && state.questions.length > 0 && state.activeQuiz) {
       markExamDone(state.activeQuiz.name);
     }
@@ -291,14 +336,12 @@
     if (!q) return;
 
     updateDoneCounter();
-    $("soundToggleBtn").textContent = state.soundEnabled ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+    $("soundToggleBtn").textContent = state.soundEnabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
+    $("flagQBtn").classList.toggle("xemlai", Boolean(state.flagged[idx]));
 
-    // Question Box
     if (q.kind === "mcq") {
-      $("questionBox").innerHTML = `
-        <div><span class="q-label">Câu ${idx + 1}:</span><span>${escapeHtml(q.q)}</span></div>
-      `;
-      $("answerHeader").innerHTML = `Câu hỏi gồm 4 đáp án, HS chọn <span class="hl-yellow">một đáp án duy nhất</span> theo đề bài.`;
+      $("questionBox").innerHTML = `<b class="q-idx">Câu ${idx + 1}: </b><span>${escapeHtml(q.q)}</span>`;
+      $("txtLoaiCauHoiTN").innerHTML = `Câu hỏi gồm 4 đáp án, HS chọn <b>một đáp án duy nhất</b> theo đề bài.`;
 
       const letters = ["A", "B", "C", "D"];
       const graded = state.graded[idx];
@@ -306,27 +349,25 @@
 
       $("optionsGrid").innerHTML = q.opts
         .map((opt, oi) => {
-          let cls = "mcq-opt";
+          let cls = "tv-dapan";
           if (graded) {
             if (oi === q.a) cls += " correct";
             else if (oi === chosen) cls += " wrong";
           }
           return `
             <button type="button" class="${cls}" data-pick-mcq="${oi}" ${graded ? "disabled" : ""}>
-              <span class="mcq-circle">${letters[oi]}</span>
+              <span class="tv-radio-tn">${letters[oi]}</span>
               <span>${escapeHtml(opt)}</span>
             </button>
           `;
         })
         .join("");
-
-      $("gradeTFBtn").textContent = "ⓘ Xem lại";
     } else {
       $("questionBox").innerHTML = `
-        <div><span class="q-label">Câu ${idx + 1}:</span><span>Chọn Đúng hoặc Sai cho mỗi ý sau:</span></div>
+        <div><b class="q-idx">Câu ${idx + 1}: </b><span>Chọn Đúng hoặc Sai cho mỗi ý sau:</span></div>
         <div class="q-passage">${escapeHtml(q.stem)}${tableHTML(q.table)}</div>
       `;
-      $("answerHeader").innerHTML = `Câu hỏi 4 ý đúng sai, HS <span class="hl-yellow">chọn mỗi ý đúng hoặc sai</span> theo đề bài`;
+      $("txtLoaiCauHoiTN").innerHTML = `Câu hỏi 4 ý đúng sai, HS <b>chọn mỗi ý đúng hoặc sai</b> theo đề bài`;
 
       const tfLetters = ["A", "B", "C", "D"];
       const picks = state.answers[idx] || q.items.map(() => null);
@@ -335,42 +376,34 @@
       $("optionsGrid").innerHTML = q.items
         .map((it, ii) => {
           const val = picks[ii];
-          let switchCls = "ds-switch ";
-          let knobTxt = "?";
-          if (val === true) {
-            switchCls += "is-true";
-            knobTxt = "Đ";
-          } else if (val === false) {
-            switchCls += "is-false";
-            knobTxt = "S";
-          } else {
-            switchCls += "unset";
-          }
+          let switchCls = "switch ";
+          if (val === true) switchCls += "is-true";
+          else if (val === false) switchCls += "is-false";
+          else switchCls += "unset";
 
-          let rowCls = "tf-row";
-          if (graded) {
-            rowCls += val === it.a ? " graded-right" : " graded-wrong";
-          }
+          let rowCls = "switch-row";
+          if (graded) rowCls += val === it.a ? " graded-right" : " graded-wrong";
 
           return `
             <div class="${rowCls}">
-              <button type="button" class="${switchCls}" data-toggle-tf="${ii}" ${graded ? "disabled" : ""} title="Bấm để chọn Đúng / Sai">
-                <span class="ds-knob">${knobTxt}</span>
-              </button>
-              <div>
-                <span class="tf-letter-bold">${tfLetters[ii]}.</span>
-                <span>${escapeHtml(it.t)}</span>
+              <div class="switch-head">
+                <button type="button" class="${switchCls}" data-toggle-tf="${ii}" ${graded ? "disabled" : ""} style="border:none; background:transparent;">
+                  <span class="slider">
+                    <span style="color:white;">Đ</span>
+                    <span style="color:black;">S</span>
+                  </span>
+                </button>
+                <span>${tfLetters[ii]}.</span>
               </div>
+              <span>${escapeHtml(it.t)}</span>
             </div>
           `;
         })
         .join("");
-
-      $("gradeTFBtn").textContent = graded ? "✓ Đã chấm" : "✓ Chấm câu này";
     }
 
-    // Bottom Navigation
     $("prevQBtn").disabled = idx === 0;
+    $("prevQBtn").textContent = idx > 0 ? `‹ Câu ${idx}` : "‹";
     $("nextQBtn").disabled = idx >= state.questions.length - 1;
     $("nextQBtn").textContent = idx < state.questions.length - 1 ? `Câu ${idx + 2} ›` : "Hết bài";
   }
@@ -381,7 +414,7 @@
     const q = state.questions[idx];
     const isCorrect = oi === q.a;
     state.answers[idx] = oi;
-    state.graded[idx] = { correct: isCorrect, score: isCorrect ? 1 : 0 };
+    state.graded[idx] = { correct: isCorrect, score: isCorrect ? 1 : 0, label: ["A", "B", "C", "D"][oi] };
     if (isCorrect) playCorrect();
     else playWrong();
     renderCurrentQuestion();
@@ -392,74 +425,69 @@
     if (state.graded[idx]) return;
     const q = state.questions[idx];
     if (!state.answers[idx]) state.answers[idx] = q.items.map(() => null);
-    const cur = state.answers[idx][ii];
-    // Cycle: null -> true (Đ) -> false (S) -> true (Đ)
-    state.answers[idx][ii] = cur === true ? false : true;
-    renderCurrentQuestion();
-  }
+    state.answers[idx][ii] = state.answers[idx][ii] === true ? false : true;
 
-  function gradeCurrentTf() {
-    const idx = state.currentIndex;
-    const q = state.questions[idx];
-    if (!q || q.kind !== "tf" || state.graded[idx]) return;
-    const picks = state.answers[idx] || q.items.map(() => null);
-    if (picks.some((p) => p === null)) {
-      alert("Vui lòng chọn Đúng hoặc Sai cho cả 4 ý trước khi chấm!");
-      return;
+    // Auto-grade once all 4 items are chosen
+    if (state.answers[idx].every((v) => v !== null)) {
+      let right = 0;
+      q.items.forEach((it, k) => {
+        if (state.answers[idx][k] === it.a) right++;
+      });
+      const label = state.answers[idx].map((v) => (v ? "Đ" : "S")).join("");
+      state.graded[idx] = { correct: right === q.items.length, score: right / q.items.length, label };
+      if (right > 0) playCorrect();
+      else playWrong();
     }
-    let right = 0;
-    q.items.forEach((it, ii) => {
-      if (picks[ii] === it.a) right++;
-    });
-    state.graded[idx] = { correct: right === q.items.length, score: right / q.items.length };
-    if (right > 0) playCorrect();
-    else playWrong();
     renderCurrentQuestion();
   }
 
-  // ---------- MODALS ----------
-  function openModal(title, html) {
-    $("modalTitle").textContent = title;
-    $("modalBody").innerHTML = html;
-    $("modalBackdrop").classList.remove("hidden");
-  }
+  // ---------- PALETTE DRAWER (#div-left) ----------
+  function renderPalette() {
+    const f = state.paletteFilter;
+    const items = state.questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ i }) => {
+        const done = Boolean(state.graded[i]);
+        if (f === "done") return done;
+        if (f === "undone") return !done;
+        if (f === "flagged") return Boolean(state.flagged[i]);
+        return true;
+      });
 
-  $("closeModalBtn").addEventListener("click", () => $("modalBackdrop").classList.add("hidden"));
-
-  $("openListBtn").addEventListener("click", () => {
-    const btns = state.questions
-      .map((_, i) => {
+    $("div-cauhoi").innerHTML = items
+      .map(({ i }) => {
         const g = state.graded[i];
-        let cls = "q-num-btn";
-        if (i === state.currentIndex) cls += " current";
-        else if (g) cls += g.correct ? " done-right" : " done-wrong";
-        return `<button type="button" class="${cls}" data-jump-q="${i}">${i + 1}</button>`;
+        let cls = "palette-item";
+        if (g) cls += " dalam";
+        if (state.flagged[i]) cls += " xemlai";
+        const suffix = g ? ` ${g.label}` : "";
+        return `<button type="button" class="${cls}" data-jump-q="${i}">${i + 1}${escapeHtml(suffix)}</button>`;
       })
       .join("");
-    openModal(`Danh sách ${state.questions.length} câu hỏi`, `<div class="q-grid">${btns}</div>`);
-  });
+  }
 
-  $("openInfoBtn").addEventListener("click", () => {
-    const done = Object.keys(state.graded).length;
-    const totalScore = Object.values(state.graded).reduce((s, x) => s + x.score, 0);
-    const score10 = state.questions.length ? Math.round((totalScore / state.questions.length) * 100) / 10 : 0;
-    openModal(
-      "Thông tin bài làm",
-      `
-        <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px; font-size:0.95rem;">
-          <div><strong>Bài:</strong> ${escapeHtml(state.activeQuiz.displayName)}</div>
-          <div><strong>Đã làm:</strong> ${done} / ${state.questions.length} câu</div>
-          <div><strong>Điểm tạm tính:</strong> <span style="color:#16a34a; font-weight:700;">${score10} / 10</span></div>
-          <div><strong>Thời gian:</strong> ${formatTimer(state.timerSeconds)}</div>
-        </div>
-      `
-    );
-  });
+  function openPalette() {
+    renderPalette();
+    $("paletteOverlay").classList.remove("hidden");
+    $("div-left").classList.remove("hidden");
+  }
+
+  function closePalette() {
+    $("paletteOverlay").classList.add("hidden");
+    $("div-left").classList.add("hidden");
+  }
 
   // ---------- EVENTS ----------
   document.addEventListener("click", (e) => {
     const openBtn = e.target.closest("[data-open-exam]");
     if (openBtn) return openExam(openBtn.dataset.openExam);
+
+    const chipBtn = e.target.closest("[data-subj-chip]");
+    if (chipBtn) {
+      state.selectedSubject = chipBtn.dataset.subjChip;
+      renderHome();
+      return;
+    }
 
     const mcqBtn = e.target.closest("[data-pick-mcq]");
     if (mcqBtn) return handlePickMcq(Number(mcqBtn.dataset.pickMcq));
@@ -470,36 +498,89 @@
     const jumpBtn = e.target.closest("[data-jump-q]");
     if (jumpBtn) {
       state.currentIndex = Number(jumpBtn.dataset.jumpQ);
-      $("modalBackdrop").classList.add("hidden");
+      closePalette();
       renderCurrentQuestion();
     }
   });
 
+  $("segAllBtn").addEventListener("click", () => {
+    state.viewMode = "all";
+    $("segAllBtn").classList.add("active");
+    $("segTodoBtn").classList.remove("active");
+    renderHome();
+  });
+
+  $("segTodoBtn").addEventListener("click", () => {
+    state.viewMode = "todo";
+    $("segTodoBtn").classList.add("active");
+    $("segAllBtn").classList.remove("active");
+    renderHome();
+  });
+
+  $("searchInput").addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderHome();
+  });
+
   $("exitExamBtn").addEventListener("click", closeExam);
+  $("sidebarCollapse").addEventListener("click", openPalette);
+  $("dismiss").addEventListener("click", closePalette);
+  $("paletteOverlay").addEventListener("click", closePalette);
+
+  document.querySelectorAll('input[name="pFilter"]').forEach((r) => {
+    r.addEventListener("change", (e) => {
+      state.paletteFilter = e.target.value;
+      renderPalette();
+    });
+  });
+
+  $("openInfoBtn").addEventListener("click", () => {
+    const done = Object.keys(state.graded).length;
+    const totalScore = Object.values(state.graded).reduce((s, x) => s + x.score, 0);
+    const score10 = state.questions.length ? Math.round((totalScore / state.questions.length) * 100) / 10 : 0;
+    $("infoModalBody").innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:0.95rem;">
+        <div><strong>Môn:</strong> ${escapeHtml(state.activeQuiz.subject)}</div>
+        <div><strong>Bài:</strong> ${escapeHtml(state.activeQuiz.displayName)}</div>
+        <div><strong>Đã làm:</strong> ${done} / ${state.questions.length} câu</div>
+        <div><strong>Điểm tạm tính:</strong> <span style="color:#0a8f7c; font-weight:700;">${score10} / 10</span></div>
+        <div><strong>Thời gian:</strong> ${formatTimer(state.timerSeconds)}</div>
+      </div>
+    `;
+    $("infoModalBackdrop").classList.remove("hidden");
+  });
+
+  $("closeInfoModalBtn").addEventListener("click", () => $("infoModalBackdrop").classList.add("hidden"));
+
   $("prevQBtn").addEventListener("click", () => {
     if (state.currentIndex > 0) {
       state.currentIndex -= 1;
       renderCurrentQuestion();
     }
   });
+
   $("nextQBtn").addEventListener("click", () => {
     if (state.currentIndex < state.questions.length - 1) {
       state.currentIndex += 1;
       renderCurrentQuestion();
     }
   });
-  $("gradeTFBtn").addEventListener("click", () => {
-    const q = state.questions[state.currentIndex];
-    if (q && q.kind === "tf") gradeCurrentTf();
-    else $("openInfoBtn").click();
+
+  $("flagQBtn").addEventListener("click", () => {
+    const idx = state.currentIndex;
+    state.flagged[idx] = !state.flagged[idx];
+    renderCurrentQuestion();
   });
+
   $("resetExamBtn").addEventListener("click", () => {
     state.answers = {};
     state.graded = {};
+    state.flagged = {};
     state.currentIndex = 0;
     startTimer();
     renderCurrentQuestion();
   });
+
   $("soundToggleBtn").addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
     localStorage.setItem(SOUND_KEY, state.soundEnabled ? "1" : "0");
@@ -521,8 +602,7 @@
 
   $("lockForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = $("lockPassInput").value;
-    if (val === ACCESS_PASS) {
+    if ($("lockPassInput").value === ACCESS_PASS) {
       $("lockError").classList.add("hidden");
       unlockApp();
     } else {
