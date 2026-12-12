@@ -621,7 +621,7 @@
         msg: "Xuất sắc! Đỉnh nóc kịch trần!",
         color: "#15803d",
         bg: "#dcfce7",
-        waifuCat: "happy",
+        cat: "happy",
         fallbackImg: "./assets/tier-5.jpg"
       };
     }
@@ -631,7 +631,7 @@
         msg: "Khá lắm! Tiếp tục phát huy nhé!",
         color: "#0369a1",
         bg: "#e0f2fe",
-        waifuCat: "wink",
+        cat: "thumbsup",
         fallbackImg: "./assets/tier-4.jpg"
       };
     }
@@ -641,7 +641,7 @@
         msg: "Tạm ổn rồi! Cố thêm chút nữa là lên top!",
         color: "#b45309",
         bg: "#fef3c7",
-        waifuCat: "smile",
+        cat: "smile",
         fallbackImg: "./assets/tier-3.jpg"
       };
     }
@@ -651,7 +651,7 @@
         msg: "Hơi nguy hiểm rồi nha! Ôn kỹ lại nào!",
         color: "#c2410c",
         bg: "#ffedd5",
-        waifuCat: "bonk",
+        cat: "baka",
         fallbackImg: "./assets/tier-2.jpg"
       };
     }
@@ -660,7 +660,7 @@
       msg: "Toang thật rồi... Ôn bài ngay thôi!",
       color: "#b91c1c",
       bg: "#fee2e2",
-      waifuCat: "cry",
+      cat: "cry",
       fallbackImg: "./assets/tier-1.jpg"
     };
   }
@@ -679,22 +679,14 @@
     let animeHtml = "";
     if (showScore) {
       const tier = getScoreTier(Number(finalScore));
+      const gifSrc = `/api/gif?cat=${encodeURIComponent(tier.cat)}&t=${Date.now()}`;
       animeHtml = `
         <div class="anime-reaction-box">
-          <img id="animeReactionImg" src="${tier.fallbackImg}" alt="${escapeHtml(tier.label)}" />
+          <img id="animeReactionImg" src="${gifSrc}" onerror="this.onerror=null;this.src='${tier.fallbackImg}';" alt="${escapeHtml(tier.label)}" />
           <div class="anime-reaction-title">${escapeHtml(tier.msg)}</div>
           <span class="anime-reaction-badge" style="background:${tier.bg}; color:${tier.color};">${escapeHtml(tier.label)}</span>
         </div>
       `;
-      fetch(`https://api.waifu.pics/sfw/${tier.waifuCat}`)
-        .then((r) => r.json())
-        .then((d) => {
-          const img = $("animeReactionImg");
-          if (img && d?.url) {
-            img.src = d.url;
-          }
-        })
-        .catch(() => {});
     }
 
     $("infoModalTitle").textContent = state.activeQuiz.displayName;
