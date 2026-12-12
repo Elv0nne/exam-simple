@@ -621,7 +621,8 @@
         msg: "Xuất sắc! Đỉnh nóc kịch trần!",
         color: "#15803d",
         bg: "#dcfce7",
-        img: "./assets/tier-5.jpg"
+        waifuCat: "happy",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
       };
     }
     if (score10 >= 7) {
@@ -630,7 +631,8 @@
         msg: "Khá lắm! Tiếp tục phát huy nhé!",
         color: "#0369a1",
         bg: "#e0f2fe",
-        img: "./assets/tier-4.jpg"
+        waifuCat: "wink",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
       };
     }
     if (score10 >= 5) {
@@ -639,7 +641,8 @@
         msg: "Tạm ổn rồi! Cố thêm chút nữa là lên top!",
         color: "#b45309",
         bg: "#fef3c7",
-        img: "./assets/tier-3.jpg"
+        waifuCat: "smile",
+        fallbackImg: "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUybmNjd29qMnd3dHVjYzVrcDRhbncxNXdrM2txajIzMGt4ZjJuaDJyeSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bYhK7hCFNINvA6D5gP/200w.gif"
       };
     }
     if (score10 >= 3) {
@@ -648,7 +651,8 @@
         msg: "Hơi nguy hiểm rồi nha! Ôn kỹ lại nào!",
         color: "#c2410c",
         bg: "#ffedd5",
-        img: "./assets/tier-2.jpg"
+        waifuCat: "bonk",
+        fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
       };
     }
     return {
@@ -656,7 +660,8 @@
       msg: "Toang thật rồi... Ôn bài ngay thôi!",
       color: "#b91c1c",
       bg: "#fee2e2",
-      img: "./assets/tier-1.jpg"
+      waifuCat: "cry",
+      fallbackImg: "https://media1.giphy.com/media/v1.Y2lkPTZjMDliOTUycGNwc3NneHc2YjhuMjBhNWtvaTlyeDd1c241cnBmNzYyaWFwdm5nMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/CFJzEKHnTknlqG01Hr/200w.gif"
     };
   }
 
@@ -676,11 +681,20 @@
       const tier = getScoreTier(Number(finalScore));
       animeHtml = `
         <div class="anime-reaction-box">
-          <img id="animeReactionImg" src="${tier.img}" alt="${escapeHtml(tier.label)}" />
+          <img id="animeReactionImg" src="${tier.fallbackImg}" alt="${escapeHtml(tier.label)}" />
           <div class="anime-reaction-title">${escapeHtml(tier.msg)}</div>
           <span class="anime-reaction-badge" style="background:${tier.bg}; color:${tier.color};">${escapeHtml(tier.label)}</span>
         </div>
       `;
+      fetch(`https://api.waifu.pics/sfw/${tier.waifuCat}`)
+        .then((r) => r.json())
+        .then((d) => {
+          const img = $("animeReactionImg");
+          if (img && d?.url) {
+            img.src = d.url;
+          }
+        })
+        .catch(() => {});
     }
 
     $("infoModalTitle").textContent = state.activeQuiz.displayName;
