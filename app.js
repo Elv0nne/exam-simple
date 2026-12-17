@@ -448,7 +448,13 @@
                 </button>
                 <span>${tfLetters[ii]}.</span>
               </div>
-              <span>${escapeHtml(it.t)}${state.reviewMode ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>` : ""}</span>
+              <span>${escapeHtml(it.t)}${
+                state.reviewMode
+                  ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>${
+                      val === null ? ` <b style="color:#dc2626;">(Chưa chọn – tính sai)</b>` : ""
+                    }`
+                  : ""
+              }</span>
             </div>
           `;
         })
