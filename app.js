@@ -297,7 +297,11 @@
     try {
       return JSON.parse(match[1]);
     } catch {
-      return [];
+      try {
+        return new Function(`return (${match[1]})`)();
+      } catch {
+        return [];
+      }
     }
   }
 
