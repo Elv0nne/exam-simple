@@ -427,11 +427,8 @@
       $("optionsGrid").innerHTML = q.items
         .map((it, ii) => {
           const rawVal = picks[ii];
-          const val = state.reviewMode && (rawVal === null || rawVal === undefined) ? false : rawVal;
-          let switchCls = "switch ";
-          if (val === true) switchCls += "is-true";
-          else if (val === false) switchCls += "is-false";
-          else switchCls += "unset";
+          const val = rawVal === null || rawVal === undefined ? false : rawVal;
+          let switchCls = "switch " + (val === true ? "is-true" : "is-false");
 
           let rowCls = "switch-row";
           if (state.reviewMode) {
@@ -450,11 +447,7 @@
                 <span>${tfLetters[ii]}.</span>
               </div>
               <span>${escapeHtml(it.t)}${
-                state.reviewMode
-                  ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>${
-                      rawVal === null || rawVal === undefined ? ` <b style="color:#b45309;">(Chưa chọn → tính là Sai)</b>` : ""
-                    }`
-                  : ""
+                state.reviewMode ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>` : ""
               }</span>
             </div>
           `;
