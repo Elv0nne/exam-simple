@@ -34,6 +34,12 @@ export async function onRequestGet(context) {
     if (resW.ok) {
       const dataW = await resW.json();
       if (dataW?.url) {
+        if (url.searchParams.get("mode") === "json") {
+          return new Response(JSON.stringify({ url: dataW.url }), {
+            status: 200,
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+          });
+        }
         const proxiedW = await proxyGif(dataW.url);
         if (proxiedW) return proxiedW;
       }
