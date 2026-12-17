@@ -1,7 +1,7 @@
 (function () {
   const EXAM_FILES = [
-    "bai11tin.html",
-    "bai12tin.html",
+    // "bai11tin.html",
+    // "bai12tin.html",
     "LichSu_Bai6.html",
     "LichSu_Bai7.html",
     "LichSu_Bai8.html",
@@ -9,8 +9,8 @@
     "LichSu_ChuDe3.html",
     "LichSu_ChuDe3&4.html",
     "LichSu_CKI.html",
-    "LichSu_GK1.html",
-    "GDQP_AN.html"
+    "LichSu_GK1.html"
+    // "GDQP_AN.html"
   ];
 
   const SUBMISSIONS_KEY = "simple_exam_submissions_v1";
