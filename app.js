@@ -323,9 +323,33 @@
         return copy;
       }
 
+      function applyOptionOrder(baseQ, customOrder) {
+        if (baseQ.kind === "mcq") {
+          const defaultOrder = baseQ.opts.map((_, idx) => idx);
+          const order = Array.isArray(customOrder) && customOrder.length === baseQ.opts.length
+            ? customOrder
+            : shuffleArray(defaultOrder);
+          return {
+            ...baseQ,
+            opts: order.map((idx) => baseQ.opts[idx]),
+            a: order.indexOf(baseQ.a),
+            _optOrder: order
+          };
+        }
+        const defaultOrder = baseQ.items.map((_, idx) => idx);
+        const order = Array.isArray(customOrder) && customOrder.length === baseQ.items.length
+          ? customOrder
+          : shuffleArray(defaultOrder);
+        return {
+          ...baseQ,
+          items: order.map((idx) => baseQ.items[idx]),
+          _optOrder: order
+        };
+      }
+
       function buildRandomizedQuestions(list) {
-        const mcqs = shuffleArray(list.filter((q) => q.kind === "mcq"));
-        const tfs = shuffleArray(list.filter((q) => q.kind === "tf"));
+        const mcqs = shuffleArray(list.filter((q) => q.kind === "mcq")).map((q) => applyOptionOrder(q, null));
+        const tfs = shuffleArray(list.filter((q) => q.kind === "tf")).map((q) => applyOptionOrder(q, null));
         return [...mcqs, ...tfs];
       }
 
@@ -337,9 +361,14 @@
       state.buildRandomizedQuestions = () => buildRandomizedQuestions(baseQuestions);
 
       if (prevSub && Array.isArray(prevSub.questionOrder) && prevSub.questionOrder.length === baseQuestions.length) {
-        state.questions = prevSub.questionOrder.map((origIdx) => baseQuestions[origIdx]);
+        const savedOptOrders = Array.isArray(prevSub.optionOrders) ? prevSub.optionOrders : [];
+        state.questions = prevSub.questionOrder.map((origIdx, pos) => {
+          const baseQ = baseQuestions[origIdx];
+          const ord = savedOptOrders[pos];
+          return Array.isArray(ord) ? applyOptionOrder(baseQ, ord) : { ...baseQ };
+        });
       } else if (prevSub && prevSub.answers) {
-        state.questions = baseQuestions.slice();
+        state.questions = baseQuestions.map((q) => ({ ...q }));
       } else {
         state.questions = buildRandomizedQuestions(baseQuestions);
       }
@@ -525,6 +554,7 @@
     saveSubmission(state.activeQuiz.name, {
       answers: state.answers,
       questionOrder: state.questions.map((q) => q._origIdx),
+      optionOrders: state.questions.map((q) => q._optOrder || null),
       score10,
       rightCount,
       totalCount: total,
