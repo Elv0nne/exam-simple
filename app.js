@@ -154,8 +154,11 @@
       const correct = answered && ans === q.a;
       return { answered, correct, score: correct ? 1 : 0 };
     }
-    const picks = (Array.isArray(ans) ? ans : q.items.map(() => null)).map((v) => (v === null || v === undefined ? false : v));
     const answered = Array.isArray(ans) && ans.some((v) => v !== null);
+    if (!answered) {
+      return { answered: false, correct: false, score: 0 };
+    }
+    const picks = ans.map((v) => (v === null || v === undefined ? false : v));
     let right = 0;
     q.items.forEach((it, ii) => {
       if (picks[ii] === it.a) right++;
