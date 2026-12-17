@@ -154,8 +154,8 @@
       const correct = answered && ans === q.a;
       return { answered, correct, score: correct ? 1 : 0 };
     }
-    const picks = Array.isArray(ans) ? ans : q.items.map(() => null);
-    const answered = picks.some((v) => v !== null);
+    const picks = (Array.isArray(ans) ? ans : q.items.map(() => null)).map((v) => (v === null || v === undefined ? false : v));
+    const answered = Array.isArray(ans) && ans.some((v) => v !== null);
     let right = 0;
     q.items.forEach((it, ii) => {
       if (picks[ii] === it.a) right++;
@@ -426,7 +426,8 @@
 
       $("optionsGrid").innerHTML = q.items
         .map((it, ii) => {
-          const val = picks[ii];
+          const rawVal = picks[ii];
+          const val = state.reviewMode && (rawVal === null || rawVal === undefined) ? false : rawVal;
           let switchCls = "switch ";
           if (val === true) switchCls += "is-true";
           else if (val === false) switchCls += "is-false";
@@ -451,7 +452,7 @@
               <span>${escapeHtml(it.t)}${
                 state.reviewMode
                   ? ` <b style="color:#0b649c;">(Đáp án: ${it.a ? "Đúng" : "Sai"})</b>${
-                      val === null ? ` <b style="color:#dc2626;">(Chưa chọn – tính sai)</b>` : ""
+                      rawVal === null || rawVal === undefined ? ` <b style="color:#b45309;">(Chưa chọn → tính là Sai)</b>` : ""
                     }`
                   : ""
               }</span>
@@ -542,7 +543,7 @@
         let suffix = "";
         if (done) {
           if (q.kind === "mcq") suffix = ` ${["A", "B", "C", "D"][state.answers[i]]}`;
-          else suffix = ` ${state.answers[i].map((v) => (v === true ? "Đ" : v === false ? "S" : "?")).join("")}`;
+          else suffix = ` ${state.answers[i].map((v) => (v === true ? "Đ" : "S")).join("")}`;
         }
         return `<button type="button" class="${cls}" data-jump-q="${i}">${i + 1}${escapeHtml(suffix)}</button>`;
       })
