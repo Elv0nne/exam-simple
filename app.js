@@ -309,12 +309,38 @@
 
       const mcq = extractArrayFromHtml(html, "mcqData").map((q) => ({ kind: "mcq", ...q }));
       const tf = extractArrayFromHtml(html, "tfData").map((q) => ({ kind: "tf", ...q }));
+      const baseQuestions = [...mcq, ...tf].map((q, i) => ({ ...q, _origIdx: i }));
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildRandomizedQuestions(list) {
+        const mcqs = shuffleArray(list.filter((q) => q.kind === "mcq"));
+        const tfs = shuffleArray(list.filter((q) => q.kind === "tf"));
+        return [...mcqs, ...tfs];
+      }
 
       const subs = getSubmissions();
       const prevSub = subs[fileName];
 
       state.activeQuiz = quiz;
-      state.questions = [...mcq, ...tf];
+      state.baseQuestions = baseQuestions;
+      state.buildRandomizedQuestions = () => buildRandomizedQuestions(baseQuestions);
+
+      if (prevSub && Array.isArray(prevSub.questionOrder) && prevSub.questionOrder.length === baseQuestions.length) {
+        state.questions = prevSub.questionOrder.map((origIdx) => baseQuestions[origIdx]);
+      } else if (prevSub && prevSub.answers) {
+        state.questions = baseQuestions.slice();
+      } else {
+        state.questions = buildRandomizedQuestions(baseQuestions);
+      }
+
       state.currentIndex = 0;
       state.flagged = {};
       state.reviewMode = Boolean(reviewMode);
@@ -495,6 +521,7 @@
 
     saveSubmission(state.activeQuiz.name, {
       answers: state.answers,
+      questionOrder: state.questions.map((q) => q._origIdx),
       score10,
       rightCount,
       totalCount: total,
@@ -756,9 +783,12 @@
     renderCurrentQuestion();
   });
 
-  // Làm bài mới: XÓA TẤT CẢ đáp án để làm lại từ đầu
+  // Làm bài mới: XÓA TẤT CẢ đáp án và RANDOM TRỘN lại câu hỏi để làm lại từ đầu
   $("btnLamBaiMoi").addEventListener("click", () => {
     $("ddMenu").classList.add("hidden");
+    if (typeof state.buildRandomizedQuestions === "function") {
+      state.questions = state.buildRandomizedQuestions();
+    }
     state.answers = {};
     state.flagged = {};
     state.reviewMode = false;
